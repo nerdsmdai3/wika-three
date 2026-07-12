@@ -1,32 +1,79 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CallScreen from "@/components/CallScreen";
+import Wizard, { type Selection } from "@/components/Wizard";
 import { useVapiCall } from "@/hooks/useVapiCall";
+import { buildAssistant } from "@/lib/buildAssistant";
+import { getLanguage, statusTextFor, LANGUAGES } from "@/lib/languages";
+
+const STORAGE_KEY = "wika.selection";
+
+function loadSelection(): Selection | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Selection;
+    if (!LANGUAGES[s.native] || !LANGUAGES[s.target]) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
 
 export default function Home() {
-  const [view, setView] = useState<"home" | "call">("home");
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [view, setView] = useState<"loading" | "wizard" | "start" | "call">("loading");
   const call = useVapiCall();
 
-  const begin = () => {
-    setView("call");
-    void call.start();
+  useEffect(() => {
+    const saved = loadSelection();
+    if (saved) {
+      setSelection(saved);
+      setView("start");
+    } else {
+      setView("wizard");
+    }
+  }, []);
+
+  const completeWizard = (s: Selection) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    setSelection(s);
+    setView("start");
   };
 
-  if (view === "call") {
+  const begin = () => {
+    if (!selection) return;
+    setView("call");
+    void call.start(buildAssistant(selection.native, selection.target, selection.level));
+  };
+
+  if (view === "loading") {
+    return <main className="min-h-dvh bg-slate-950" />;
+  }
+
+  if (view === "wizard") {
+    return <Wizard onDone={completeWizard} />;
+  }
+
+  if (view === "call" && selection) {
     return (
       <CallScreen
         status={call.status}
         muted={call.muted}
         volume={call.volume}
         errorMessage={call.errorMessage}
+        statusText={statusTextFor(selection.native, selection.target)}
         onToggleMute={call.toggleMute}
         onEnd={call.stop}
-        onRestart={() => void call.start()}
-        onBackHome={() => setView("home")}
+        onRestart={begin}
+        onBackHome={() => setView("start")}
       />
     );
   }
+
+  const native = selection ? getLanguage(selection.native) : null;
+  const target = selection ? getLanguage(selection.target) : null;
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-slate-950 px-6 text-white">
@@ -34,22 +81,23 @@ export default function Home() {
         <h1 className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-6xl font-bold text-transparent">
           Wika
         </h1>
-        <p className="mt-4 text-lg text-slate-300">
-          Practice English, kausapin si Wika.
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          Your friendly AI English conversation partner
-        </p>
+        <p className="mt-4 text-lg text-slate-300">Your AI language practice partner</p>
       </div>
+      {native && target && selection && (
+        <div className="rounded-full bg-slate-800 px-5 py-2 text-sm text-slate-300">
+          {native.flag} {native.nativeName} → {target.flag} {target.englishName} ·{" "}
+          <span className="capitalize">{selection.level}</span>
+        </div>
+      )}
       <button
         onClick={begin}
         className="w-full max-w-xs rounded-full bg-sky-500 py-5 text-xl font-semibold shadow-lg shadow-sky-500/30 active:bg-sky-600"
       >
-        Magsimula · Start
+        Start · Magsimula
       </button>
-      <p className="text-xs text-slate-600">
-        Free practice · Kailangan ng mic access
-      </p>
+      <button className="text-sm text-slate-500 underline" onClick={() => setView("wizard")}>
+        Change languages or level
+      </button>
     </main>
   );
 }

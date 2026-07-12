@@ -2,17 +2,9 @@
 
 import type { CallStatus } from "@/hooks/useVapiCall";
 
-const STATUS_TEXT: Record<CallStatus, string> = {
-  idle: "",
-  connecting: "Connecting… Sandali lang.",
-  listening: "Listening… Speak in English!",
-  speaking: "Wika is speaking…",
-  ended: "Call ended. Salamat sa pag-practice!",
-  error: "May problema — something went wrong.",
-};
-
 type Props = {
   status: CallStatus;
+  statusText: Record<Exclude<CallStatus, "idle">, string>;
   muted: boolean;
   volume: number;
   errorMessage: string | null;
@@ -24,6 +16,7 @@ type Props = {
 
 export default function CallScreen({
   status,
+  statusText,
   muted,
   volume,
   errorMessage,
@@ -48,12 +41,12 @@ export default function CallScreen({
           style={{ transform: `scale(${active ? orbScale : 1})` }}
         />
         <p role="status" className="min-h-6 text-center text-lg text-slate-300">
-          {STATUS_TEXT[status]}
+          {status === "idle" ? "" : statusText[status]}
         </p>
         {status === "error" && errorMessage && (
           <p className="max-w-xs text-center text-sm text-rose-400">
             {errorMessage.toLowerCase().includes("permission")
-              ? "Please allow microphone access — kailangan namin ng mic para makapag-usap."
+              ? "Please allow microphone access — Wika needs the mic to talk with you."
               : errorMessage}
           </p>
         )}
