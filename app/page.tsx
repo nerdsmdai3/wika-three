@@ -101,6 +101,9 @@ export default function Home() {
           Wika
         </h1>
         <p className="mt-4 text-lg text-slate-300">Your AI language practice partner</p>
+        <p className="mt-2 text-sm text-slate-500">
+          Real conversations · Gentle coaching · In your language
+        </p>
       </div>
       {native && target && selection && (
         <button

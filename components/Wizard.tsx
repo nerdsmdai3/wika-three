@@ -21,7 +21,7 @@ const LEVELS: { value: Level; label: string; blurb: string }[] = [
 ];
 
 const card =
-  "w-full max-w-xs rounded-2xl bg-slate-800 px-6 py-4 text-left text-lg font-medium active:bg-slate-700";
+  "w-full max-w-xs rounded-2xl bg-slate-800 px-6 py-3 text-left text-lg font-medium active:bg-slate-700";
 
 type WizardProps = {
   onDone: (s: Selection) => void;
@@ -45,13 +45,28 @@ export default function Wizard({ onDone, fixedLevel }: WizardProps) {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-slate-950 px-6 text-white">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-slate-950 px-6 py-8 text-white">
+      {step === 1 && (
+        <div className="text-center">
+          <h1 className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-4xl font-bold text-transparent">
+            Wika
+          </h1>
+          <p className="mt-2 text-base text-slate-300">
+            Learn a language by speaking it.
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Real voice conversations with a friendly AI coach — feedback in
+            your own language.
+          </p>
+        </div>
+      )}
+
       <p className="text-sm text-slate-500">Step {step} of {totalSteps}</p>
 
       {step === 1 && (
         <>
-          <h1 className="text-2xl font-semibold">I speak…</h1>
-          <div className="flex w-full flex-col items-center gap-3">
+          <h2 className="text-xl font-semibold">I speak…</h2>
+          <div className="flex w-full flex-col items-center gap-2.5">
             {Object.values(LANGUAGES).map((l) => (
               <button key={l.code} className={card} onClick={() => setNative(l.code)}>
                 {l.flag} {l.nativeName}
