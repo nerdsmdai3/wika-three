@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Vapi from "@vapi-ai/web";
-import { createVapiClient, getVapiConfig } from "@/lib/vapi";
+import { createVapiClient } from "@/lib/vapi";
+import type { TransientAssistant } from "@/lib/buildAssistant";
 
 export type CallStatus =
   | "idle"
@@ -41,16 +42,21 @@ export function useVapiCall() {
     return vapiRef.current;
   }, []);
 
-  const start = useCallback(async () => {
-    setErrorMessage(null);
-    setStatus("connecting");
-    try {
-      await getClient().start(getVapiConfig().assistantId);
-    } catch (e) {
-      setErrorMessage(e instanceof Error ? e.message : "Could not start call");
-      setStatus("error");
-    }
-  }, [getClient]);
+  const start = useCallback(
+    async (assistant: TransientAssistant) => {
+      setErrorMessage(null);
+      setStatus("connecting");
+      try {
+        // `as never` bridges the SDK's overloaded param typing; the runtime
+        // API accepts a full transient assistant object here.
+        await getClient().start(assistant as never);
+      } catch (e) {
+        setErrorMessage(e instanceof Error ? e.message : "Could not start call");
+        setStatus("error");
+      }
+    },
+    [getClient]
+  );
 
   const stop = useCallback(() => {
     vapiRef.current?.stop();
