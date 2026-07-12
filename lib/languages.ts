@@ -33,7 +33,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     voiceId: "r1KmysJdVYZjJCm4mL3b",
     englishWord: "English",
     greeting:
-      "Hi! I'm Wika, your language practice partner. Ready to practice {target}? Let's get started!",
+      "Hi! I'm Wika, your language practice partner. Today we'll practice {target} together. To begin, just say: I'm ready!",
     status: {
       connecting: "Connecting… one moment.",
       listening: "Listening… speak in {target}!",
@@ -50,7 +50,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     voiceId: "tTQzD8U9VSnJgfwC6HbY",
     englishWord: "inglés",
     greeting:
-      "¡Hola! Soy Wika, tu compañera para practicar {target}. ¿Todo listo? ¡Empecemos!",
+      "¡Hola! Soy Wika, tu compañera para practicar {target}. Para empezar, solo dime: ¡estoy listo! o ¡estoy lista!",
     status: {
       connecting: "Conectando… un momento.",
       listening: "Escuchando… ¡habla en {target}!",
@@ -67,7 +67,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     voiceId: "OPouXJLzlYeaXfgM6Q7O",
     englishWord: "Ingles",
     greeting:
-      "Kumusta! Ako si Wika, ang kasama mo sa pag-praktis ng {target}. Handa ka na ba? Simulan na natin!",
+      "Kumusta! Ako si Wika, ang kasama mo sa pag-praktis ng {target}. Para magsimula, sabihin mo lang: handa na ako!",
     status: {
       connecting: "Kumokonekta… sandali lang.",
       listening: "Nakikinig… magsalita sa {target}!",
@@ -83,7 +83,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇨🇳",
     voiceId: "tOuLUAIdXShmWH7PEUrU",
     englishWord: "英语",
-    greeting: "你好！我是 Wika，你的{target}练习伙伴。准备好了吗？我们开始吧！",
+    greeting: "你好！我是 Wika，你的{target}练习伙伴。想开始的话，请说：我准备好了！",
     status: {
       connecting: "正在连接……请稍等。",
       listening: "正在听……请说{target}！",
@@ -100,7 +100,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     voiceId: "zrSW32jq7VkNEcoH7dG7",
     englishWord: "anglè",
     greeting:
-      "Bonjou! Mwen se Wika, patnè ou pou pratike {target}. Ou pare? Ann kòmanse!",
+      "Bonjou! Mwen se Wika, patnè ou pou pratike {target}. Pou kòmanse, jis di: mwen pare!",
     status: {
       connecting: "N ap konekte… yon ti moman.",
       listening: "M ap koute… pale an {target}!",
