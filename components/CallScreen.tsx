@@ -1,0 +1,97 @@
+"use client";
+
+import type { CallStatus } from "@/hooks/useVapiCall";
+
+const STATUS_TEXT: Record<CallStatus, string> = {
+  idle: "",
+  connecting: "Connecting… Sandali lang.",
+  listening: "Listening… Speak in English!",
+  speaking: "Wika is speaking…",
+  ended: "Call ended. Salamat sa pag-practice!",
+  error: "May problema — something went wrong.",
+};
+
+type Props = {
+  status: CallStatus;
+  muted: boolean;
+  volume: number;
+  errorMessage: string | null;
+  onToggleMute: () => void;
+  onEnd: () => void;
+  onRestart: () => void;
+  onBackHome: () => void;
+};
+
+export default function CallScreen({
+  status,
+  muted,
+  volume,
+  errorMessage,
+  onToggleMute,
+  onEnd,
+  onRestart,
+  onBackHome,
+}: Props) {
+  const active = status === "listening" || status === "speaking";
+  const orbScale = 1 + Math.min(volume, 1) * 0.35;
+
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-between bg-slate-950 px-6 py-12 text-white">
+      <h1 className="text-2xl font-semibold tracking-wide">Wika</h1>
+
+      <div className="flex flex-col items-center gap-6">
+        <div
+          aria-hidden
+          className={`h-40 w-40 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 transition-transform duration-100 ${
+            status === "connecting" ? "animate-pulse" : ""
+          } ${status === "speaking" ? "orb-glow" : ""}`}
+          style={{ transform: `scale(${active ? orbScale : 1})` }}
+        />
+        <p role="status" className="min-h-6 text-center text-lg text-slate-300">
+          {STATUS_TEXT[status]}
+        </p>
+        {status === "error" && errorMessage && (
+          <p className="max-w-xs text-center text-sm text-rose-400">
+            {errorMessage.toLowerCase().includes("permission")
+              ? "Please allow microphone access — kailangan namin ng mic para makapag-usap."
+              : errorMessage}
+          </p>
+        )}
+      </div>
+
+      <div className="flex w-full max-w-xs flex-col gap-3">
+        {active || status === "connecting" ? (
+          <>
+            <button
+              onClick={onToggleMute}
+              className="rounded-full bg-slate-800 py-4 text-lg font-medium active:bg-slate-700"
+            >
+              {muted ? "Unmute 🔇" : "Mute 🎤"}
+            </button>
+            <button
+              onClick={onEnd}
+              className="rounded-full bg-rose-600 py-4 text-lg font-semibold active:bg-rose-700"
+            >
+              End Call
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={onRestart}
+              className="rounded-full bg-sky-500 py-4 text-lg font-semibold active:bg-sky-600"
+            >
+              {status === "error" ? "Try Again" : "Talk Again"}
+            </button>
+            <button
+              onClick={onBackHome}
+              className="rounded-full bg-slate-800 py-4 text-lg font-medium active:bg-slate-700"
+            >
+              Back to Home
+            </button>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
