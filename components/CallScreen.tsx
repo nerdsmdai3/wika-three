@@ -67,7 +67,7 @@ export default function CallScreen({
               onClick={onEnd}
               className="rounded-full bg-rose-600 py-4 text-lg font-semibold active:bg-rose-700"
             >
-              End Call
+              End Practice
             </button>
             <button
               onClick={onSwitch}
