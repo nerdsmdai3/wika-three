@@ -13,10 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wika — Practice English",
+  title: "Wika — Language Practice",
   description:
-    "Practice English conversation with Wika, your AI voice partner. Para sa mga Tagalog speakers.",
+    "Practice speaking a new language with Wika, your AI voice conversation partner.",
   manifest: "/manifest.json",
+  openGraph: {
+    title: "Wika — Language Practice",
+    description:
+      "Practice speaking a new language with Wika, your AI voice conversation partner.",
+    siteName: "Wika",
+    type: "website",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

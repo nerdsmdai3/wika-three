@@ -1,7 +1,7 @@
 {
-  "name": "Wika — English Practice",
+  "name": "Wika — Language Practice",
   "short_name": "Wika",
-  "description": "Practice English conversation with Wika, your AI voice partner.",
+  "description": "Practice speaking a new language with Wika, your AI voice conversation partner.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#020617",
