@@ -12,6 +12,7 @@ type Props = {
   onEnd: () => void;
   onRestart: () => void;
   onBackHome: () => void;
+  onSwitch: () => void;
 };
 
 export default function CallScreen({
@@ -24,6 +25,7 @@ export default function CallScreen({
   onEnd,
   onRestart,
   onBackHome,
+  onSwitch,
 }: Props) {
   const active = status === "listening" || status === "speaking";
   const orbScale = 1 + Math.min(volume, 1) * 0.35;
@@ -66,6 +68,12 @@ export default function CallScreen({
               className="rounded-full bg-rose-600 py-4 text-lg font-semibold active:bg-rose-700"
             >
               End Call
+            </button>
+            <button
+              onClick={onSwitch}
+              className="rounded-full py-2 text-sm font-medium text-slate-400 active:text-slate-200"
+            >
+              🌐 Switch language
             </button>
           </>
         ) : (

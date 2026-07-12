@@ -23,7 +23,9 @@ function loadSelection(): Selection | null {
 
 export default function Home() {
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [view, setView] = useState<"loading" | "wizard" | "start" | "call">("loading");
+  const [view, setView] = useState<"loading" | "wizard" | "switch" | "start" | "call">(
+    "loading"
+  );
   const call = useVapiCall();
 
   useEffect(() => {
@@ -42,10 +44,22 @@ export default function Home() {
     setView("start");
   };
 
-  const begin = () => {
-    if (!selection) return;
+  const begin = (s: Selection | null = selection) => {
+    if (!s) return;
     setView("call");
-    void call.start(buildAssistant(selection.native, selection.target, selection.level));
+    void call.start(buildAssistant(s.native, s.target, s.level));
+  };
+
+  // Mid-call switch: hang up, re-pick the pair (level kept), reconnect.
+  const startSwitch = () => {
+    call.stop();
+    setView("switch");
+  };
+
+  const completeSwitch = (s: Selection) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    setSelection(s);
+    begin(s);
   };
 
   if (view === "loading") {
@@ -54,6 +68,10 @@ export default function Home() {
 
   if (view === "wizard") {
     return <Wizard onDone={completeWizard} />;
+  }
+
+  if (view === "switch" && selection) {
+    return <Wizard onDone={completeSwitch} fixedLevel={selection.level} />;
   }
 
   if (view === "call" && selection) {
@@ -66,8 +84,9 @@ export default function Home() {
         statusText={statusTextFor(selection.native, selection.target)}
         onToggleMute={call.toggleMute}
         onEnd={call.stop}
-        onRestart={begin}
+        onRestart={() => begin()}
         onBackHome={() => setView("start")}
+        onSwitch={startSwitch}
       />
     );
   }
@@ -84,13 +103,16 @@ export default function Home() {
         <p className="mt-4 text-lg text-slate-300">Your AI language practice partner</p>
       </div>
       {native && target && selection && (
-        <div className="rounded-full bg-slate-800 px-5 py-2 text-sm text-slate-300">
+        <button
+          onClick={() => setView("switch")}
+          className="rounded-full bg-slate-800 px-5 py-2 text-sm text-slate-300 active:bg-slate-700"
+        >
           {native.flag} {native.nativeName} → {target.flag} {target.englishName} ·{" "}
-          <span className="capitalize">{selection.level}</span>
-        </div>
+          <span className="capitalize">{selection.level}</span> ✎
+        </button>
       )}
       <button
-        onClick={begin}
+        onClick={() => begin()}
         className="w-full max-w-xs rounded-full bg-sky-500 py-5 text-xl font-semibold shadow-lg shadow-sky-500/30 active:bg-sky-600"
       >
         Start · Magsimula
