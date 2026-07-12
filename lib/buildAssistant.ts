@@ -6,10 +6,6 @@ import {
   type Level,
 } from "./languages";
 
-// One consistent "Wika" persona across languages (ElevenLabs premade
-// multilingual female voice "Sarah"). Swap for a branded voice later.
-const WIKA_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
-
 const LEVEL_GUIDANCE: Record<Level, string> = {
   beginner:
     "The user is a BEGINNER (CEFR A1–A2). Coach fully in their native language. Keep practice-mode sentences very short and slow, with simple vocabulary.",
@@ -119,9 +115,11 @@ export function buildAssistant(
     // Language field intentionally omitted: Scribe auto-detects, which handles
     // the native/target code-switching inherent to coaching + practice modes.
     transcriber: { provider: "11labs", model: "scribe_v2_realtime" },
+    // The native language's hand-picked voice carries the whole call: coaching
+    // sounds native, and the same voice speaks the practice language too.
     voice: {
       provider: "11labs",
-      voiceId: WIKA_VOICE_ID,
+      voiceId: nativeLang.voiceId,
       model: "eleven_multilingual_v2",
     },
     model: {

@@ -16,6 +16,8 @@ export type Language = {
   flag: string;
   /** The word for "English" in this language (used to name the target for non-English natives). */
   englishWord: string;
+  /** Hand-picked ElevenLabs voice for calls where this is the user's native language. */
+  voiceId: string;
   /** First message spoken by Wika when this is the user's native language. {target} is replaced. */
   greeting: string;
   /** Call-screen strings in this language. {target} is replaced with the target label. */
@@ -28,6 +30,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "English",
     nativeName: "English",
     flag: "🇺🇸",
+    voiceId: "r1KmysJdVYZjJCm4mL3b",
     englishWord: "English",
     greeting:
       "Hi! I'm Wika, your language practice partner. Ready to practice {target}? Let's get started!",
@@ -44,6 +47,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Spanish",
     nativeName: "Español",
     flag: "🇲🇽",
+    voiceId: "tTQzD8U9VSnJgfwC6HbY",
     englishWord: "inglés",
     greeting:
       "¡Hola! Soy Wika, tu compañera para practicar {target}. ¿Todo listo? ¡Empecemos!",
@@ -60,6 +64,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Tagalog",
     nativeName: "Tagalog",
     flag: "🇵🇭",
+    voiceId: "OPouXJLzlYeaXfgM6Q7O",
     englishWord: "Ingles",
     greeting:
       "Kumusta! Ako si Wika, ang kasama mo sa pag-praktis ng {target}. Handa ka na ba? Simulan na natin!",
@@ -76,6 +81,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Chinese",
     nativeName: "中文",
     flag: "🇨🇳",
+    voiceId: "tOuLUAIdXShmWH7PEUrU",
     englishWord: "英语",
     greeting: "你好！我是 Wika，你的{target}练习伙伴。准备好了吗？我们开始吧！",
     status: {
@@ -91,6 +97,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Haitian Creole",
     nativeName: "Kreyòl Ayisyen",
     flag: "🇭🇹",
+    voiceId: "zrSW32jq7VkNEcoH7dG7",
     englishWord: "anglè",
     greeting:
       "Bonjou! Mwen se Wika, patnè ou pou pratike {target}. Ou pare? Ann kòmanse!",

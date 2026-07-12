@@ -30,9 +30,22 @@ describe("buildAssistant", () => {
     expect(() => buildAssistant("en", "en", "beginner")).toThrow();
   });
 
-  it("uses the same shared voice for every language", () => {
-    const a = buildAssistant("zh", "en", "intermediate");
-    const b = buildAssistant("en", "ht", "intermediate");
-    expect(a.voice.voiceId).toBe(b.voice.voiceId);
+  it("uses the native language's hand-picked voice", () => {
+    expect(buildAssistant("es", "en", "beginner").voice.voiceId).toBe(
+      "tTQzD8U9VSnJgfwC6HbY"
+    );
+    expect(buildAssistant("tl", "en", "beginner").voice.voiceId).toBe(
+      "OPouXJLzlYeaXfgM6Q7O"
+    );
+    expect(buildAssistant("zh", "en", "beginner").voice.voiceId).toBe(
+      "tOuLUAIdXShmWH7PEUrU"
+    );
+    expect(buildAssistant("ht", "en", "beginner").voice.voiceId).toBe(
+      "zrSW32jq7VkNEcoH7dG7"
+    );
+    // English natives hear the English voice regardless of target
+    expect(buildAssistant("en", "zh", "beginner").voice.voiceId).toBe(
+      "r1KmysJdVYZjJCm4mL3b"
+    );
   });
 });
