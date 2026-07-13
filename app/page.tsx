@@ -5,7 +5,7 @@ import CallScreen from "@/components/CallScreen";
 import Wizard, { type Selection } from "@/components/Wizard";
 import { useVapiCall } from "@/hooks/useVapiCall";
 import { buildAssistant } from "@/lib/buildAssistant";
-import { getLanguage, statusTextFor, LANGUAGES } from "@/lib/languages";
+import { getLanguage, statusTextFor, startLabelFor, LANGUAGES } from "@/lib/languages";
 
 const STORAGE_KEY = "wika.selection";
 
@@ -120,7 +120,7 @@ export default function Home() {
         onClick={() => begin()}
         className="w-full max-w-xs rounded-full bg-sky-500 py-5 text-xl font-semibold shadow-lg shadow-sky-500/30 active:bg-sky-600"
       >
-        Start · Magsimula
+        {selection ? startLabelFor(selection.native, selection.target) : "Start"}
       </button>
       <button className="text-sm text-slate-500 underline" onClick={() => setView("wizard")}>
         Change languages or level

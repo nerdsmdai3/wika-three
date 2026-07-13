@@ -5,6 +5,7 @@ import {
   practiceOptionsFor,
   statusTextFor,
   targetLabelFor,
+  startLabelFor,
 } from "./languages";
 
 describe("languages map", () => {
@@ -51,6 +52,15 @@ describe("targetLabelFor", () => {
   it("names the target in the speaker's native language", () => {
     expect(targetLabelFor("es", "en")).toBe("inglés");
     expect(targetLabelFor("en", "zh")).toBe("Chinese");
+  });
+});
+
+describe("startLabelFor", () => {
+  it("shows native start word then target start word", () => {
+    expect(startLabelFor("en", "zh")).toBe("Start · 开始");
+    expect(startLabelFor("tl", "en")).toBe("Magsimula · Start");
+    expect(startLabelFor("es", "en")).toBe("Empezar · Start");
+    expect(startLabelFor("ht", "en")).toBe("Kòmanse · Start");
   });
 });
 

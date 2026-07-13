@@ -18,6 +18,8 @@ export type Language = {
   englishWord: string;
   /** Hand-picked ElevenLabs voice for calls where this is the user's native language. */
   voiceId: string;
+  /** The word for "Start" in this language (used on the start button). */
+  startWord: string;
   /** First message spoken by Wika when this is the user's native language. {target} is replaced. */
   greeting: string;
   /** Call-screen strings in this language. {target} is replaced with the target label. */
@@ -30,6 +32,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "English",
     nativeName: "English",
     flag: "🇺🇸",
+    startWord: "Start",
     voiceId: "r1KmysJdVYZjJCm4mL3b",
     englishWord: "English",
     greeting:
@@ -47,6 +50,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Spanish",
     nativeName: "Español",
     flag: "🇲🇽",
+    startWord: "Empezar",
     voiceId: "tTQzD8U9VSnJgfwC6HbY",
     englishWord: "inglés",
     greeting:
@@ -64,6 +68,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Tagalog",
     nativeName: "Tagalog",
     flag: "🇵🇭",
+    startWord: "Magsimula",
     voiceId: "OPouXJLzlYeaXfgM6Q7O",
     englishWord: "Ingles",
     greeting:
@@ -81,6 +86,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Chinese",
     nativeName: "中文",
     flag: "🇨🇳",
+    startWord: "开始",
     voiceId: "tOuLUAIdXShmWH7PEUrU",
     englishWord: "英语",
     greeting: "你好！我是 Wika，你的{target}练习伙伴。想开始的话，请说：我准备好了！",
@@ -97,6 +103,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     englishName: "Haitian Creole",
     nativeName: "Kreyòl Ayisyen",
     flag: "🇭🇹",
+    startWord: "Kòmanse",
     voiceId: "zrSW32jq7VkNEcoH7dG7",
     englishWord: "anglè",
     greeting:
@@ -139,4 +146,11 @@ export function statusTextFor(native: LanguageCode, target: LanguageCode): Statu
     ended: resolve(raw.ended),
     error: resolve(raw.error),
   };
+}
+
+/** Start-button label: the word "Start" in the native language, then in the target. */
+export function startLabelFor(native: LanguageCode, target: LanguageCode): string {
+  const a = LANGUAGES[native].startWord;
+  const b = LANGUAGES[target].startWord;
+  return a === b ? a : `${a} · ${b}`;
 }
