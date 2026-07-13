@@ -47,7 +47,9 @@ export default function Wizard({ onDone, fixedLevel }: WizardProps) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-slate-950 px-6 py-8 text-white">
       {step === 1 && (
-        <div className="text-center">
+        <div className="flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" className="mb-3 h-14 w-14" />
           <h1 className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-4xl font-bold text-transparent">
             Wika
           </h1>

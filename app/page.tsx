@@ -96,7 +96,9 @@ export default function Home() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-slate-950 px-6 text-white">
-      <div className="text-center">
+      <div className="flex flex-col items-center text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" className="mb-4 h-20 w-20" />
         <h1 className="bg-gradient-to-r from-sky-400 to-violet-400 bg-clip-text text-6xl font-bold text-transparent">
           Wika
         </h1>
