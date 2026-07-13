@@ -116,11 +116,12 @@ export function buildAssistant(
     // Language field intentionally omitted: Scribe auto-detects, which handles
     // the native/target code-switching inherent to coaching + practice modes.
     transcriber: { provider: "11labs", model: "scribe_v2_realtime" },
-    // The native language's hand-picked voice carries the whole call: coaching
-    // sounds native, and the same voice speaks the practice language too.
+    // The practice language's hand-picked voice carries the whole call: the
+    // learner hears authentic pronunciation in the language they're learning,
+    // and the same voice speaks their native language for coaching.
     voice: {
       provider: "11labs",
-      voiceId: nativeLang.voiceId,
+      voiceId: targetLang.voiceId,
       model: "eleven_multilingual_v2",
     },
     model: {
