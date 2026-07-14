@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { CallStatus } from "@/hooks/useVapiCall";
 
 type Props = {
@@ -30,6 +31,15 @@ export default function CallScreen({
   const active = status === "listening" || status === "speaking";
   const orbScale = 1 + Math.min(volume, 1) * 0.35;
 
+  // iOS Ring/Silent switch mutes web audio while the call runs fine. If Wika
+  // is "speaking" but no audio level flows for 5s, nudge the user.
+  const [audioHint, setAudioHint] = useState(false);
+  useEffect(() => {
+    if (status !== "speaking" || volume > 0.01) return;
+    const t = setTimeout(() => setAudioHint(true), 5000);
+    return () => clearTimeout(t);
+  }, [status, volume]);
+
   return (
     <main className="flex min-h-dvh flex-col items-center justify-between bg-slate-950 px-6 py-12 text-white">
       <h1 className="text-2xl font-semibold tracking-wide">Wika</h1>
@@ -45,6 +55,11 @@ export default function CallScreen({
         <p role="status" className="min-h-6 text-center text-lg text-slate-300">
           {status === "idle" ? "" : statusText[status]}
         </p>
+        {audioHint && active && (
+          <p className="max-w-xs text-center text-xs text-slate-500">
+            🔇 No sound? Check your phone&apos;s Ring/Silent switch and volume.
+          </p>
+        )}
         {status === "error" && errorMessage && (
           <p className="max-w-xs text-center text-sm text-rose-400">
             {errorMessage.toLowerCase().includes("permission")

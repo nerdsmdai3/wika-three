@@ -15,67 +15,130 @@ export type CallStatus =
 
 export function useVapiCall() {
   const vapiRef = useRef<Vapi | null>(null);
+  // Set when the user hangs up; suppresses late events from an aborted start.
+  const cancelledRef = useRef(false);
   const [status, setStatus] = useState<CallStatus>("idle");
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const getClient = useCallback((): Vapi => {
-    if (!vapiRef.current) {
+  const disposeClient = useCallback(() => {
+    const vapi = vapiRef.current;
+    if (!vapi) return;
+    vapiRef.current = null;
+    try {
+      vapi.stop();
+    } catch {
+      // already dead — fine
+    }
+    try {
+      vapi.removeAllListeners();
+    } catch {
+      // fine
+    }
+  }, []);
+
+  const start = useCallback(
+    async (assistant: TransientAssistant) => {
+      cancelledRef.current = false;
+      setErrorMessage(null);
+      setMuted(false);
+      setStatus("connecting");
+
+      // Mic preflight: a denied permission otherwise surfaces as a join that
+      // instantly drops ("Practice complete" after 1 second on Chrome iOS).
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch {
+        setErrorMessage(
+          "Microphone permission needed — please allow mic access and try again."
+        );
+        setStatus("error");
+        return;
+      }
+      if (cancelledRef.current) return;
+
+      // Fresh client per call: a client whose previous start() crashed midway
+      // is permanently wedged (SDK keeps started=true and silently refuses).
+      disposeClient();
       const vapi = createVapiClient();
-      vapi.on("call-start", () => setStatus("listening"));
-      vapi.on("speech-start", () => setStatus("speaking"));
-      vapi.on("speech-end", () => setStatus("listening"));
+      vapiRef.current = vapi;
+      vapi.on("call-start", () => {
+        if (!cancelledRef.current) setStatus("listening");
+      });
+      vapi.on("speech-start", () => {
+        if (!cancelledRef.current) setStatus("speaking");
+      });
+      vapi.on("speech-end", () => {
+        if (!cancelledRef.current) setStatus("listening");
+      });
       vapi.on("call-end", () => {
+        if (cancelledRef.current) return;
         setStatus("ended");
         setVolume(0);
       });
-      vapi.on("volume-level", (level: number) => setVolume(level));
+      vapi.on("volume-level", (level: number) => {
+        if (!cancelledRef.current) setVolume(level);
+      });
       vapi.on("error", (e: unknown) => {
+        if (cancelledRef.current) return;
         setErrorMessage(
           e instanceof Error ? e.message : JSON.stringify(e ?? "Unknown error")
         );
         setStatus("error");
       });
-      vapiRef.current = vapi;
-    }
-    return vapiRef.current;
-  }, []);
 
-  const start = useCallback(
-    async (assistant: TransientAssistant) => {
-      setErrorMessage(null);
-      setStatus("connecting");
       try {
-        // `as never` bridges the SDK's overloaded param typing; the runtime
-        // API accepts a full transient assistant object here.
-        await getClient().start(assistant as never);
+        const result = await vapi.start(assistant as never);
+        if (cancelledRef.current) {
+          disposeClient();
+          return;
+        }
+        if (result === null) {
+          setErrorMessage("Could not start the session — please try again.");
+          setStatus("error");
+        }
       } catch (e) {
+        if (cancelledRef.current) return;
         setErrorMessage(e instanceof Error ? e.message : "Could not start call");
         setStatus("error");
       }
     },
-    [getClient]
+    [disposeClient]
   );
 
   const stop = useCallback(() => {
-    vapiRef.current?.stop();
+    // End the UI immediately — never leave the button waiting on an event
+    // that an aborted start will never deliver.
+    cancelledRef.current = true;
+    setStatus("ended");
+    setVolume(0);
+    try {
+      vapiRef.current?.stop();
+    } catch {
+      // already dead — fine
+    }
   }, []);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
       const next = !prev;
-      vapiRef.current?.setMuted(next);
+      try {
+        vapiRef.current?.setMuted(next);
+      } catch {
+        // no active call — state flip alone is fine
+      }
       return next;
     });
   }, []);
 
   useEffect(() => {
     return () => {
-      vapiRef.current?.stop();
-      vapiRef.current?.removeAllListeners();
+      cancelledRef.current = true;
+      disposeClient();
     };
-  }, []);
+  }, [disposeClient]);
 
   return { status, muted, volume, errorMessage, start, stop, toggleMute };
 }
