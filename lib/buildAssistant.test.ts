@@ -22,6 +22,33 @@ describe("buildAssistant", () => {
     expect(prompt).toContain("PRACTICE MODE — always in Spanish");
   });
 
+  it("asks what to practice regardless of level", () => {
+    for (const level of ["beginner", "intermediate", "advanced"] as const) {
+      const prompt = buildAssistant("tl", "en", level).model.messages[0].content;
+      expect(prompt).toContain("[Choosing What to Practice]");
+      expect(prompt).toContain("honor it exactly");
+    }
+  });
+
+  it("beginner gets the guided loop and explicit-turn rule", () => {
+    const prompt = buildAssistant("tl", "en", "beginner").model.messages[0].content;
+    expect(prompt).toContain("GUIDED practice");
+    expect(prompt).toContain("exactly what to say");
+  });
+
+  it("advanced gets free conversation with recasting, not the rigid loop", () => {
+    const prompt = buildAssistant("tl", "en", "advanced").model.messages[0].content;
+    expect(prompt).toContain("FREE, challenging conversation");
+    expect(prompt).toContain("RECAST");
+    expect(prompt).not.toContain("End each turn with a clear question or an explicit instruction");
+  });
+
+  it("intermediate is conversational with deferred correction", () => {
+    const prompt = buildAssistant("tl", "en", "intermediate").model.messages[0].content;
+    expect(prompt).toContain("CONVERSATIONAL practice");
+    expect(prompt).toContain("at most ONE useful correction");
+  });
+
   it("throws on invalid pairs (neither side English)", () => {
     expect(() => buildAssistant("es", "tl", "beginner")).toThrow();
   });
