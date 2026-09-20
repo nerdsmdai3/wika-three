@@ -9,8 +9,8 @@ import {
 } from "./languages";
 
 describe("languages map", () => {
-  it("has exactly the five launch languages", () => {
-    expect(Object.keys(LANGUAGES).sort()).toEqual(["en", "es", "ht", "tl", "zh"]);
+  it("has exactly the launch languages", () => {
+    expect(Object.keys(LANGUAGES).sort()).toEqual(["de", "en", "es", "ht", "tl", "zh"]);
   });
 
   it("every language has the required display fields", () => {
@@ -25,12 +25,18 @@ describe("languages map", () => {
 });
 
 describe("practiceOptionsFor", () => {
-  it("English natives may practice all four others", () => {
-    expect(practiceOptionsFor("en").map((l) => l.code).sort()).toEqual(["es", "ht", "tl", "zh"]);
+  it("English natives may practice all other languages", () => {
+    expect(practiceOptionsFor("en").map((l) => l.code).sort()).toEqual([
+      "de",
+      "es",
+      "ht",
+      "tl",
+      "zh",
+    ]);
   });
 
   it("non-English natives practice English only", () => {
-    for (const code of ["es", "tl", "zh", "ht"] as const) {
+    for (const code of ["es", "tl", "zh", "ht", "de"] as const) {
       expect(practiceOptionsFor(code).map((l) => l.code)).toEqual(["en"]);
     }
   });

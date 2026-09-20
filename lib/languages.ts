@@ -1,4 +1,4 @@
-export type LanguageCode = "en" | "es" | "tl" | "zh" | "ht";
+export type LanguageCode = "en" | "es" | "tl" | "zh" | "ht" | "de";
 export type Level = "beginner" | "intermediate" | "advanced";
 
 export type StatusText = {
@@ -114,6 +114,26 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
       speaking: "Wika ap pale…",
       ended: "Pratik la fini. Bon travay jodi a!",
       error: "Gen yon pwoblèm.",
+    },
+  },
+  de: {
+    code: "de",
+    englishName: "German",
+    nativeName: "Deutsch",
+    flag: "🇩🇪",
+    startWord: "Starten",
+    // PLACEHOLDER: reuses the English multilingual voice (speaks German via
+    // eleven_multilingual_v2). Swap for a hand-picked German voice ID.
+    voiceId: "r1KmysJdVYZjJCm4mL3b",
+    englishWord: "Englisch",
+    greeting:
+      "Hallo! Ich bin Wika, deine Partnerin zum Üben von {target}. Um zu beginnen, sag einfach: Ich bin bereit!",
+    status: {
+      connecting: "Verbindung wird hergestellt… einen Moment.",
+      listening: "Ich höre zu… sprich {target}!",
+      speaking: "Wika spricht…",
+      ended: "Übung beendet. Gute Arbeit heute!",
+      error: "Etwas ist schiefgelaufen.",
     },
   },
 };
