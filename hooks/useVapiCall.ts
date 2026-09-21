@@ -21,6 +21,8 @@ export function useVapiCall() {
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // True once the agent has left the intro and entered the role-play scenario.
+  const [practicing, setPracticing] = useState(false);
 
   const disposeClient = useCallback(() => {
     const vapi = vapiRef.current;
@@ -43,6 +45,7 @@ export function useVapiCall() {
       cancelledRef.current = false;
       setErrorMessage(null);
       setMuted(false);
+      setPracticing(false);
       setStatus("connecting");
 
       // Mic preflight: a denied permission otherwise surfaces as a join that
@@ -87,6 +90,23 @@ export function useVapiCall() {
           e instanceof Error ? e.message : JSON.stringify(e ?? "Unknown error")
         );
         setStatus("error");
+      });
+      // The agent calls beginScenario when the role-play starts; flip the
+      // caption from the neutral intro prompt to "speak in <target>".
+      vapi.on("message", (m: unknown) => {
+        if (cancelledRef.current) return;
+        try {
+          const s = JSON.stringify(m);
+          if (
+            (m as { type?: string })?.type &&
+            /tool-calls|function-call/.test((m as { type: string }).type) &&
+            s.includes("beginScenario")
+          ) {
+            setPracticing(true);
+          }
+        } catch {
+          // ignore unparseable messages
+        }
       });
 
       try {
@@ -140,5 +160,5 @@ export function useVapiCall() {
     };
   }, [disposeClient]);
 
-  return { status, muted, volume, errorMessage, start, stop, toggleMute };
+  return { status, practicing, muted, volume, errorMessage, start, stop, toggleMute };
 }

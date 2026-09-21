@@ -16,6 +16,12 @@ describe("buildAssistant", () => {
     expect(prompt).toContain("PRACTICE MODE — always in English");
     expect(prompt).toContain("BEGINNER");
     expect(prompt).toContain("[Staying in the Scenario]");
+    expect(prompt).toContain("beginScenario");
+    expect(a.model.tools[0]).toMatchObject({
+      type: "function",
+      async: true,
+      function: { name: "beginScenario" },
+    });
   });
 
   it("builds an English→Spanish assistant", () => {

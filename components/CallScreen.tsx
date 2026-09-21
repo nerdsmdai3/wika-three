@@ -5,7 +5,8 @@ import type { CallStatus } from "@/hooks/useVapiCall";
 
 type Props = {
   status: CallStatus;
-  statusText: Record<Exclude<CallStatus, "idle">, string>;
+  statusText: Record<Exclude<CallStatus, "idle">, string> & { listeningIntro: string };
+  practicing: boolean;
   muted: boolean;
   volume: number;
   errorMessage: string | null;
@@ -19,6 +20,7 @@ type Props = {
 export default function CallScreen({
   status,
   statusText,
+  practicing,
   muted,
   volume,
   errorMessage,
@@ -30,6 +32,15 @@ export default function CallScreen({
 }: Props) {
   const active = status === "listening" || status === "speaking";
   const orbScale = 1 + Math.min(volume, 1) * 0.35;
+
+  // Before the scenario starts, the caption stays neutral (in the user's own
+  // language). Only during practice does it tell them to speak the target.
+  const caption =
+    status === "idle"
+      ? ""
+      : status === "listening" && !practicing
+        ? statusText.listeningIntro
+        : statusText[status];
 
   // iOS Ring/Silent switch mutes web audio while the call runs fine. If Wika
   // is "speaking" but no audio level flows for 5s, nudge the user.
@@ -53,7 +64,7 @@ export default function CallScreen({
           style={{ transform: `scale(${active ? orbScale : 1})` }}
         />
         <p role="status" className="min-h-6 text-center text-lg text-slate-300">
-          {status === "idle" ? "" : statusText[status]}
+          {caption}
         </p>
         {audioHint && active && (
           <p className="max-w-xs text-center text-xs text-slate-500">

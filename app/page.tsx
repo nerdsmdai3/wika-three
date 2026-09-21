@@ -78,6 +78,7 @@ export default function Home() {
     return (
       <CallScreen
         status={call.status}
+        practicing={call.practicing}
         muted={call.muted}
         volume={call.volume}
         errorMessage={call.errorMessage}

@@ -3,7 +3,10 @@ export type Level = "beginner" | "intermediate" | "advanced";
 
 export type StatusText = {
   connecting: string;
+  /** Shown while practicing a scenario — tells the user to speak the target language. */
   listening: string;
+  /** Shown during the intro/coaching phase — neutral, in the user's own language. */
+  listeningIntro: string;
   speaking: string;
   ended: string;
   error: string;
@@ -60,6 +63,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "Connecting… one moment.",
       listening: "Listening… speak in {target}!",
+      listeningIntro: "Listening…",
       speaking: "Wika is speaking…",
       ended: "Practice complete. Great work today!",
       error: "Something went wrong.",
@@ -79,6 +83,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "Conectando… un momento.",
       listening: "Escuchando… ¡habla en {target}!",
+      listeningIntro: "Escuchando…",
       speaking: "Wika está hablando…",
       ended: "Sesión terminada. ¡Buen trabajo hoy!",
       error: "Algo salió mal.",
@@ -100,6 +105,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "Verbindung wird hergestellt… einen Moment.",
       listening: "Ich höre zu… sprich {target}!",
+      listeningIntro: "Ich höre zu…",
       speaking: "Wika spricht…",
       ended: "Übung beendet. Gute Arbeit heute!",
       error: "Etwas ist schiefgelaufen.",
@@ -119,6 +125,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "Kumokonekta… sandali lang.",
       listening: "Nakikinig… magsalita sa {target}!",
+      listeningIntro: "Nakikinig…",
       speaking: "Nagsasalita si Wika…",
       ended: "Tapos na! Salamat sa pag-practice!",
       error: "May problema.",
@@ -137,6 +144,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "正在连接……请稍等。",
       listening: "正在听……请说{target}！",
+      listeningIntro: "正在听……",
       speaking: "Wika 正在说话……",
       ended: "练习结束。今天练得很好！",
       error: "出了点问题。",
@@ -156,6 +164,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     status: {
       connecting: "N ap konekte… yon ti moman.",
       listening: "M ap koute… pale an {target}!",
+      listeningIntro: "M ap koute…",
       speaking: "Wika ap pale…",
       ended: "Pratik la fini. Bon travay jodi a!",
       error: "Gen yon pwoblèm.",
@@ -187,6 +196,7 @@ export function statusTextFor(native: LanguageCode, target: LanguageCode): Statu
   return {
     connecting: resolve(raw.connecting),
     listening: resolve(raw.listening),
+    listeningIntro: resolve(raw.listeningIntro),
     speaking: resolve(raw.speaking),
     ended: resolve(raw.ended),
     error: resolve(raw.error),
