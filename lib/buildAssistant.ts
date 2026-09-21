@@ -47,13 +47,12 @@ Right after your greeting, in ${nativeName}, ask the user what they want to prac
 - Only pick a scenario yourself if the user explicitly says they have no preference.
 - Do the greeting, the question, and this whole confirmation entirely in ${nativeName}. Do NOT switch into ${targetName} until you have confirmed a topic and you announce, in ${nativeName}, that practice is starting.
 
-[Signaling Practice Start]
-- The moment you finish the intro and begin the actual role-play in ${targetName}, call the beginScenario function exactly once. Call it right as the scenario starts — never during the greeting or while asking what to practice. This is silent to the user; just call it and keep talking.
-
 [Staying in the Scenario]
-- Once a scenario has started, STAY in it. Treat the user's replies as their turn INSIDE that role-play, not as a request to change topics.
+- Once a scenario has started, STAY in it and move it FORWARD. Each user reply is their next turn inside the role-play — respond as your character and continue the conversation from where it is.
+- NEVER restart, re-explain, or re-introduce a scene that is already underway. Do not repeat the setup you already gave. Just continue the role-play.
+- If you don't catch what the user said, ask them in ${nativeName} to repeat that ONE line — do not re-do the scenario setup and do not announce a new topic.
 - Only switch to a different scenario if the user clearly and explicitly asks to change (e.g. "let's do something else", "can we practice X instead"). A normal answer within the role-play is never a topic switch.
-- If a reply is unclear or seems off-topic, assume you misheard: ask them, in ${nativeName}, to repeat — do NOT jump to a new scenario or announce a new topic.
+- When the user answers imperfectly, give a short correction in ${nativeName}, then continue the scenario in ${targetName} with your next line — never loop back to the beginning.
 
 [Language Protocol]
 You operate in two distinct modes. Never mix them up:
@@ -126,11 +125,6 @@ export type TransientAssistant = {
     provider: "openai";
     model: string;
     messages: { role: "system"; content: string }[];
-    tools: {
-      type: "function";
-      async: boolean;
-      function: { name: string; description: string };
-    }[];
   };
 };
 
@@ -188,19 +182,6 @@ export function buildAssistant(
         {
           role: "system",
           content: systemPrompt(nativeLang.englishName, targetLang.englishName, level),
-        },
-      ],
-      // Fire-and-forget signal so the app knows the intro is over and the
-      // role-play has started (drives the call-screen caption).
-      tools: [
-        {
-          type: "function",
-          async: true,
-          function: {
-            name: "beginScenario",
-            description:
-              "Call this exactly once, the moment you finish the intro (greeting + choosing a topic) and step into the actual role-play scenario in the practice language. Do NOT call it during the greeting or while asking what to practice.",
-          },
         },
       ],
     },

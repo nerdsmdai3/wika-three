@@ -91,23 +91,6 @@ export function useVapiCall() {
         );
         setStatus("error");
       });
-      // The agent calls beginScenario when the role-play starts; flip the
-      // caption from the neutral intro prompt to "speak in <target>".
-      vapi.on("message", (m: unknown) => {
-        if (cancelledRef.current) return;
-        try {
-          const s = JSON.stringify(m);
-          if (
-            (m as { type?: string })?.type &&
-            /tool-calls|function-call/.test((m as { type: string }).type) &&
-            s.includes("beginScenario")
-          ) {
-            setPracticing(true);
-          }
-        } catch {
-          // ignore unparseable messages
-        }
-      });
 
       try {
         const result = await vapi.start(assistant as never);
