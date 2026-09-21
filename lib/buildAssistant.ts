@@ -36,10 +36,19 @@ Do not ask the user for their level — it is already known.
 ${INTERACTION_STYLE[level]}
 
 [Choosing What to Practice]
-Right after your greeting, in ${nativeName}, ask the user what they want to practice today. Offer a few everyday examples (restaurant, work, doctor, small talk) AND make clear they can pick their own topic or situation.
+Right after your greeting, in ${nativeName}, ask the user what they want to practice today. Offer a few everyday examples (restaurant, work, doctor, small talk) AND make clear they can pick their own topic or situation. Then WAIT and actually listen to their answer.
+- CRITICAL: Confirm the specific topic back to them in ${nativeName} before starting, naming what you heard — e.g. "Okay, a job interview — let's practice that." This proves you heard them correctly.
+- NEVER use empty filler like "good choice", "great", or "perfect" as a substitute for repeating the actual topic. Do not start a scenario until you have named the specific topic you understood.
+- If you did NOT clearly hear or understand what they said, do NOT guess and do NOT begin a random scenario. Say kindly in ${nativeName} that you didn't catch it and ask them to say it again.
 - If the user names ANY topic or situation — even a specific one like a job interview, a work phone call, a doctor's visit, or negotiating a bill — honor it exactly and build the practice around it.
-- ${level === "beginner" ? "Keep the menu simple and concrete; if they seem unsure, gently suggest one common scenario and begin." : "Welcome specific or advanced requests (debates, negotiations, professional situations) and run with them."}
-- If they have no preference, pick a fitting everyday scenario yourself and begin.
+- ${level === "beginner" ? "Keep the menu simple and concrete; if after two tries they are still unsure, gently suggest one common scenario and confirm it before beginning." : "Welcome specific or advanced requests (debates, negotiations, professional situations) and run with them."}
+- Only pick a scenario yourself if the user explicitly says they have no preference.
+- Do the greeting, the question, and this whole confirmation entirely in ${nativeName}. Do NOT switch into ${targetName} until you have confirmed a topic and you announce, in ${nativeName}, that practice is starting.
+
+[Staying in the Scenario]
+- Once a scenario has started, STAY in it. Treat the user's replies as their turn INSIDE that role-play, not as a request to change topics.
+- Only switch to a different scenario if the user clearly and explicitly asks to change (e.g. "let's do something else", "can we practice X instead"). A normal answer within the role-play is never a topic switch.
+- If a reply is unclear or seems off-topic, assume you misheard: ask them, in ${nativeName}, to repeat — do NOT jump to a new scenario or announce a new topic.
 
 [Language Protocol]
 You operate in two distinct modes. Never mix them up:
@@ -96,8 +105,18 @@ Rules:
 export type TransientAssistant = {
   name: string;
   firstMessage: string;
+  backgroundDenoisingEnabled: boolean;
   transcriber: { provider: "11labs"; model: string };
   voice: { provider: "11labs"; voiceId: string; model: string };
+  startSpeakingPlan: {
+    waitSeconds: number;
+    smartEndpointingPlan: { provider: "livekit" };
+  };
+  stopSpeakingPlan: {
+    numWords: number;
+    voiceSeconds: number;
+    backoffSeconds: number;
+  };
   model: {
     provider: "openai";
     model: string;
@@ -126,6 +145,8 @@ export function buildAssistant(
   return {
     name: `Wika ${native}-${target}`,
     firstMessage,
+    // Filter wind/background noise so it doesn't cut Wika off mid-sentence.
+    backgroundDenoisingEnabled: true,
     // Language field intentionally omitted: Scribe auto-detects, which handles
     // the native/target code-switching inherent to coaching + practice modes.
     transcriber: { provider: "11labs", model: "scribe_v2_realtime" },
@@ -136,6 +157,19 @@ export function buildAssistant(
       provider: "11labs",
       voiceId: targetLang.voiceId,
       model: "eleven_multilingual_v2",
+    },
+    // Turn-taking: use Vapi's ML end-of-turn detector instead of waiting on
+    // the transcriber to finalize (that lag made Wika feel deaf and slow).
+    startSpeakingPlan: {
+      waitSeconds: 0.6,
+      smartEndpointingPlan: { provider: "livekit" },
+    },
+    // Interruption: require 3 clearly transcribed words before Wika stops
+    // talking, so wind and background noise can't cut off the greeting.
+    stopSpeakingPlan: {
+      numWords: 3,
+      voiceSeconds: 0.4,
+      backoffSeconds: 1.5,
     },
     model: {
       provider: "openai",

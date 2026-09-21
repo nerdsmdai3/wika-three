@@ -8,10 +8,14 @@ describe("buildAssistant", () => {
     expect(a.firstMessage).toContain("Ingles");
     expect(a.transcriber).toMatchObject({ provider: "11labs" });
     expect(a.voice).toMatchObject({ provider: "11labs" });
+    expect(a.startSpeakingPlan.smartEndpointingPlan).toEqual({ provider: "livekit" });
+    expect(a.stopSpeakingPlan.numWords).toBeGreaterThanOrEqual(3);
+    expect(a.backgroundDenoisingEnabled).toBe(true);
     const prompt = a.model.messages[0].content;
     expect(prompt).toContain("COACHING MODE — always in Tagalog");
     expect(prompt).toContain("PRACTICE MODE — always in English");
     expect(prompt).toContain("BEGINNER");
+    expect(prompt).toContain("[Staying in the Scenario]");
   });
 
   it("builds an English→Spanish assistant", () => {
