@@ -9,6 +9,23 @@ export type StatusText = {
   error: string;
 };
 
+/**
+ * Transcriber for a pair, keyed on the non-English language. Deepgram nova-3
+ * "multi" gives the most accurate live English↔target transcription, but only
+ * covers English + {Spanish, German}. Chinese, Tagalog, and Haitian Creole
+ * fall back to ElevenLabs Scribe (Deepgram can't code-switch those with English).
+ */
+export type TranscriberConfig =
+  | { provider: "deepgram"; model: string; language: string }
+  | { provider: "11labs"; model: string };
+
+const DEEPGRAM_MULTI: TranscriberConfig = {
+  provider: "deepgram",
+  model: "nova-3",
+  language: "multi",
+};
+const SCRIBE: TranscriberConfig = { provider: "11labs", model: "scribe_v2_realtime" };
+
 export type Language = {
   code: LanguageCode;
   englishName: string;
@@ -18,6 +35,8 @@ export type Language = {
   englishWord: string;
   /** Hand-picked ElevenLabs voice for calls where this is the user's native language. */
   voiceId: string;
+  /** Transcriber to use when THIS is the non-English side of the pair. */
+  transcriber: TranscriberConfig;
   /** The word for "Start" in this language (used on the start button). */
   startWord: string;
   /** First message spoken by Wika when this is the user's native language. {target} is replaced. */
@@ -34,6 +53,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇺🇸",
     startWord: "Start",
     voiceId: "r1KmysJdVYZjJCm4mL3b",
+    transcriber: DEEPGRAM_MULTI,
     englishWord: "English",
     greeting:
       "Hi! I'm Wika, your language practice partner. Today we'll practice {target} together. To begin, just say: I'm ready!",
@@ -52,6 +72,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇲🇽",
     startWord: "Empezar",
     voiceId: "tTQzD8U9VSnJgfwC6HbY",
+    transcriber: DEEPGRAM_MULTI,
     englishWord: "inglés",
     greeting:
       "¡Hola! Soy Wika, tu compañera para practicar {target}. Para empezar, solo dime: ¡estoy listo! o ¡estoy lista!",
@@ -72,6 +93,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     // PLACEHOLDER: reuses the English multilingual voice (speaks German via
     // eleven_multilingual_v2). Swap for a hand-picked German voice ID.
     voiceId: "r1KmysJdVYZjJCm4mL3b",
+    transcriber: DEEPGRAM_MULTI,
     englishWord: "Englisch",
     greeting:
       "Hallo! Ich bin Wika, deine Partnerin zum Üben von {target}. Um zu beginnen, sag einfach: Ich bin bereit!",
@@ -90,6 +112,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇵🇭",
     startWord: "Magsimula",
     voiceId: "OPouXJLzlYeaXfgM6Q7O",
+    transcriber: SCRIBE,
     englishWord: "Ingles",
     greeting:
       "Kumusta! Ako si Wika, ang kasama mo sa pag-praktis ng {target}. Para magsimula, sabihin mo lang: handa na ako!",
@@ -108,6 +131,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇨🇳",
     startWord: "开始",
     voiceId: "tOuLUAIdXShmWH7PEUrU",
+    transcriber: SCRIBE,
     englishWord: "英语",
     greeting: "你好！我是 Wika，你的{target}练习伙伴。想开始的话，请说：我准备好了！",
     status: {
@@ -125,6 +149,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     flag: "🇭🇹",
     startWord: "Kòmanse",
     voiceId: "zrSW32jq7VkNEcoH7dG7",
+    transcriber: SCRIBE,
     englishWord: "anglè",
     greeting:
       "Bonjou! Mwen se Wika, patnè ou pou pratike {target}. Pou kòmanse, jis di: mwen pare!",
@@ -166,6 +191,15 @@ export function statusTextFor(native: LanguageCode, target: LanguageCode): Statu
     ended: resolve(raw.ended),
     error: resolve(raw.error),
   };
+}
+
+/** Transcriber for a pair, chosen by the non-English language (the pair always includes English). */
+export function transcriberForPair(
+  native: LanguageCode,
+  target: LanguageCode
+): TranscriberConfig {
+  const nonEnglish = native === "en" ? target : native;
+  return LANGUAGES[nonEnglish].transcriber;
 }
 
 /** Start-button label: the word "Start" in the native language, then in the target. */

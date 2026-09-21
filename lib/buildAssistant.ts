@@ -2,8 +2,10 @@ import {
   getLanguage,
   practiceOptionsFor,
   targetLabelFor,
+  transcriberForPair,
   type LanguageCode,
   type Level,
+  type TranscriberConfig,
 } from "./languages";
 
 const LEVEL_GUIDANCE: Record<Level, string> = {
@@ -106,7 +108,7 @@ export type TransientAssistant = {
   name: string;
   firstMessage: string;
   backgroundDenoisingEnabled: boolean;
-  transcriber: { provider: "11labs"; model: string };
+  transcriber: TranscriberConfig;
   voice: { provider: "11labs"; voiceId: string; model: string };
   startSpeakingPlan: {
     waitSeconds: number;
@@ -147,9 +149,9 @@ export function buildAssistant(
     firstMessage,
     // Filter wind/background noise so it doesn't cut Wika off mid-sentence.
     backgroundDenoisingEnabled: true,
-    // Language field intentionally omitted: Scribe auto-detects, which handles
-    // the native/target code-switching inherent to coaching + practice modes.
-    transcriber: { provider: "11labs", model: "scribe_v2_realtime" },
+    // Per-language: Deepgram nova-3 "multi" for the pairs it covers accurately
+    // (English↔Spanish/German); ElevenLabs Scribe for Chinese/Tagalog/Creole.
+    transcriber: transcriberForPair(native, target),
     // The practice language's hand-picked voice carries the whole call: the
     // learner hears authentic pronunciation in the language they're learning,
     // and the same voice speaks their native language for coaching.

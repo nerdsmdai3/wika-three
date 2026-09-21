@@ -6,7 +6,7 @@ describe("buildAssistant", () => {
     const a = buildAssistant("tl", "en", "beginner");
     expect(a.firstMessage).toContain("Kumusta");
     expect(a.firstMessage).toContain("Ingles");
-    expect(a.transcriber).toMatchObject({ provider: "11labs" });
+    expect(a.transcriber).toMatchObject({ provider: "11labs" }); // Tagalog → Scribe
     expect(a.voice).toMatchObject({ provider: "11labs" });
     expect(a.startSpeakingPlan.smartEndpointingPlan).toEqual({ provider: "livekit" });
     expect(a.stopSpeakingPlan.numWords).toBeGreaterThanOrEqual(3);
@@ -51,6 +51,20 @@ describe("buildAssistant", () => {
     const prompt = buildAssistant("tl", "en", "intermediate").model.messages[0].content;
     expect(prompt).toContain("CONVERSATIONAL practice");
     expect(prompt).toContain("at most ONE useful correction");
+  });
+
+  it("uses Deepgram for Spanish and German pairs, Scribe for zh/tl/ht", () => {
+    expect(buildAssistant("en", "es", "beginner").transcriber).toMatchObject({
+      provider: "deepgram",
+      model: "nova-3",
+      language: "multi",
+    });
+    expect(buildAssistant("es", "en", "beginner").transcriber.provider).toBe("deepgram");
+    expect(buildAssistant("en", "de", "beginner").transcriber.provider).toBe("deepgram");
+    for (const x of ["zh", "tl", "ht"] as const) {
+      expect(buildAssistant("en", x, "beginner").transcriber.provider).toBe("11labs");
+      expect(buildAssistant(x, "en", "beginner").transcriber.provider).toBe("11labs");
+    }
   });
 
   it("throws on invalid pairs (neither side English)", () => {
