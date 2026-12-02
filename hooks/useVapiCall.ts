@@ -13,6 +13,40 @@ export type CallStatus =
   | "ended"
   | "error";
 
+// Every iPad/iPhone browser runs on Safari's WebKit engine, but Daily (used by
+// Vapi) decides support by parsing the user agent and rejects some of them —
+// e.g. Chrome/Brave on iOS, whose UA has no "Version/NN" token, so the check
+// reads them as an ancient Safari and throws "WebRTC not supported or
+// suppressed". When the engine clearly has what a call needs, present a standard
+// Safari user agent so the library's check passes.
+const SAFARI_IPAD_UA =
+  "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+function normalizeAppleWebKitUserAgent() {
+  if (typeof navigator === "undefined") return;
+  const ua = navigator.userAgent;
+  const apple =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const nonSafari =
+    /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Brave/.test(ua) ||
+    !/Version\/\d+/.test(ua);
+  if (!apple || !nonSafari || /Chrome\//.test(ua)) return;
+  if (
+    typeof RTCPeerConnection === "undefined" ||
+    !navigator.mediaDevices?.getUserMedia
+  )
+    return;
+  try {
+    Object.defineProperty(navigator, "userAgent", {
+      get: () => SAFARI_IPAD_UA,
+      configurable: true,
+    });
+  } catch {
+    // read-only in this browser; nothing else to do
+  }
+}
+
 export function useVapiCall() {
   const vapiRef = useRef<Vapi | null>(null);
   // The mic stream acquired during preflight. On iOS Safari, acquiring the mic
@@ -94,6 +128,8 @@ export function useVapiCall() {
       // Fresh client per call: a client whose previous start() crashed midway
       // is permanently wedged (SDK keeps started=true and silently refuses).
       disposeClient();
+      // Make Daily's user-agent-based support check accept iOS Chrome/Brave.
+      normalizeAppleWebKitUserAgent();
       const vapi = createVapiClient();
       vapiRef.current = vapi;
       vapi.on("call-start", () => {
