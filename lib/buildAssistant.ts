@@ -128,14 +128,18 @@ export type TransientAssistant = {
   };
 };
 
-// Deterministic speaking pace per level. The system prompt alone can't control
-// the TTS rate, so set the ElevenLabs speed explicitly (range 0.7–1.2, 1.0 =
-// natural). Beginners get a noticeably slower, easier-to-follow pace; advanced
-// learners hear natural speed. Tune these if a level feels off.
+// Deterministic speaking pace per level, tuned to the practice language the
+// learner is working on. The system prompt alone can't control the TTS rate, so
+// set the ElevenLabs speed explicitly (range 0.7–1.2, 1.0 = natural). NOTE: Vapi
+// applies ONE speed to the whole call, so this also affects the short native-
+// language coaching — a minor effect, since that's a language the learner knows.
+//   beginner: slower, easy to follow
+//   intermediate: natural, everyday pace
+//   advanced: a little quicker, like real-world conversation
 const SPEED_BY_LEVEL: Record<Level, number> = {
-  beginner: 0.8,
-  intermediate: 0.9,
-  advanced: 1.0,
+  beginner: 0.85,
+  intermediate: 1.0,
+  advanced: 1.1,
 };
 
 export function buildAssistant(
