@@ -111,7 +111,7 @@ export type TransientAssistant = {
   firstMessage: string;
   backgroundDenoisingEnabled: boolean;
   transcriber: TranscriberConfig;
-  voice: { provider: "11labs"; voiceId: string; model: string };
+  voice: { provider: "11labs"; voiceId: string; model: string; speed: number };
   startSpeakingPlan: {
     waitSeconds: number;
     smartEndpointingPlan: { provider: "livekit" };
@@ -126,6 +126,16 @@ export type TransientAssistant = {
     model: string;
     messages: { role: "system"; content: string }[];
   };
+};
+
+// Deterministic speaking pace per level. The system prompt alone can't control
+// the TTS rate, so set the ElevenLabs speed explicitly (range 0.7–1.2, 1.0 =
+// natural). Beginners get a noticeably slower, easier-to-follow pace; advanced
+// learners hear natural speed. Tune these if a level feels off.
+const SPEED_BY_LEVEL: Record<Level, number> = {
+  beginner: 0.8,
+  intermediate: 0.9,
+  advanced: 1.0,
 };
 
 export function buildAssistant(
@@ -161,6 +171,8 @@ export function buildAssistant(
       provider: "11labs",
       voiceId: targetLang.voiceId,
       model: "eleven_multilingual_v2",
+      // Slower for beginners, natural for advanced (see SPEED_BY_LEVEL).
+      speed: SPEED_BY_LEVEL[level],
     },
     // Turn-taking: use Vapi's ML end-of-turn detector instead of waiting on
     // the transcriber to finalize (that lag made Wika feel deaf and slow).

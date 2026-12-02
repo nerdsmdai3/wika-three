@@ -47,8 +47,31 @@ function normalizeAppleWebKitUserAgent() {
   }
 }
 
+// A short, gentle beep cueing the learner that it's their turn to speak. Played
+// when Wika finishes talking (speech-end), lining up with the "Listening"
+// caption. Uses the Web Audio API so there's no audio file to load.
+function playTurnBeep(ctx: AudioContext) {
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  } catch {
+    // audio unavailable — the visual "Listening" cue still shows
+  }
+}
+
 export function useVapiCall() {
   const vapiRef = useRef<Vapi | null>(null);
+  // Web Audio context for the turn-cue beep, created within the user's tap.
+  const audioCtxRef = useRef<AudioContext | null>(null);
   // The mic stream acquired during preflight. On iOS Safari, acquiring the mic
   // and immediately stopping it before Vapi re-acquires leaves Vapi with a
   // silent track ("Assistant Did Not Receive Customer Audio"). So we keep this
@@ -102,6 +125,23 @@ export function useVapiCall() {
       setPracticing(false);
       setStatus("connecting");
 
+      // Prepare the turn-cue beep inside the user's tap gesture, so iOS allows
+      // the audio context to play later when it's the learner's turn.
+      try {
+        type ACtor = typeof AudioContext;
+        const Ctor: ACtor | undefined =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: ACtor }).webkitAudioContext;
+        if (Ctor) {
+          audioCtxRef.current ??= new Ctor();
+          if (audioCtxRef.current.state === "suspended") {
+            void audioCtxRef.current.resume();
+          }
+        }
+      } catch {
+        // no Web Audio — skip the beep; the visual cue still shows
+      }
+
       // Mic preflight: a denied permission otherwise surfaces as a join that
       // instantly drops ("Practice complete" after 1 second on Chrome iOS).
       // IMPORTANT: keep this stream alive — do NOT stop its tracks here. On iOS
@@ -139,7 +179,11 @@ export function useVapiCall() {
         if (!cancelledRef.current) setStatus("speaking");
       });
       vapi.on("speech-end", () => {
-        if (!cancelledRef.current) setStatus("listening");
+        if (cancelledRef.current) return;
+        setStatus("listening");
+        // Wika just finished — cue the learner that it's their turn.
+        const ctx = audioCtxRef.current;
+        if (ctx) playTurnBeep(ctx);
       });
       vapi.on("call-end", () => {
         releaseMic();
@@ -215,6 +259,15 @@ export function useVapiCall() {
       cancelledRef.current = true;
       disposeClient();
       releaseMic();
+      const ctx = audioCtxRef.current;
+      audioCtxRef.current = null;
+      if (ctx) {
+        try {
+          void ctx.close();
+        } catch {
+          // already closed — fine
+        }
+      }
     };
   }, [disposeClient, releaseMic]);
 
