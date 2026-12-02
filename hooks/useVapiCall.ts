@@ -58,8 +58,8 @@ function playTurnBeep(ctx: AudioContext) {
     osc.type = "sine";
     osc.frequency.value = 880;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.2);
