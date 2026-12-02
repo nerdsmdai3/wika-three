@@ -177,7 +177,7 @@ export function buildAssistant(
     },
     model: {
       provider: "openai",
-      model: "gpt-4o",
+      model: "gpt-5.6-luna",
       messages: [
         {
           role: "system",
