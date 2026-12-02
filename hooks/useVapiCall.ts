@@ -50,19 +50,26 @@ function normalizeAppleWebKitUserAgent() {
 // A short, gentle beep cueing the learner that it's their turn to speak. Played
 // when Wika finishes talking (speech-end), lining up with the "Listening"
 // caption. Uses the Web Audio API so there's no audio file to load.
-function playTurnBeep(ctx: AudioContext) {
+async function playTurnBeep(ctx: AudioContext) {
   try {
+    // iOS suspends the audio context mid-call when the WebRTC call takes over
+    // the audio session, which silently killed later beeps. Resume on demand
+    // before every beep so it keeps firing for the whole conversation.
+    if (ctx.state !== "running") {
+      await ctx.resume();
+    }
+    if (ctx.state !== "running") return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.value = 880;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+    gain.gain.exponentialRampToValueAtTime(0.45, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.2);
+    osc.stop(now + 0.24);
   } catch {
     // audio unavailable — the visual "Listening" cue still shows
   }
@@ -183,7 +190,7 @@ export function useVapiCall() {
         setStatus("listening");
         // Wika just finished — cue the learner that it's their turn.
         const ctx = audioCtxRef.current;
-        if (ctx) playTurnBeep(ctx);
+        if (ctx) void playTurnBeep(ctx);
       });
       vapi.on("call-end", () => {
         releaseMic();
