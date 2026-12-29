@@ -126,16 +126,29 @@ export type TransientAssistant = {
     model: string;
     messages: { role: "system"; content: string }[];
   };
-  // Present only when the learner gave an email. Carried through Vapi so the
-  // post-session tips email can be sent to them. Does nothing until the backend
-  // (analysis + server webhook) is wired.
+  // The fields below are attached only when the learner gave an email, so Vapi
+  // generates a summary + tips and posts an end-of-call report to our webhook,
+  // which emails them. Non-opted-in sessions carry none of this.
   metadata?: {
     email: string;
     level: Level;
     native: LanguageCode;
     target: LanguageCode;
   };
+  server?: { url: string };
+  serverMessages?: string[];
+  analysisPlan?: {
+    summaryPlan: { messages: { role: string; content: string }[] };
+    structuredDataPlan: {
+      enabled: boolean;
+      schema: Record<string, unknown>;
+      messages: { role: string; content: string }[];
+    };
+  };
 };
+
+// Where Vapi posts the end-of-call report for opted-in sessions (production).
+const FOLLOWUP_URL = "https://wika-three-tau.vercel.app/api/followup";
 
 // Deterministic speaking pace per level, tuned to the practice language the
 // learner is working on. The system prompt alone can't control the TTS rate, so
@@ -169,6 +182,49 @@ export function buildAssistant(
     "{target}",
     targetLabelFor(native, target)
   );
+
+  const followUpConfig = email
+    ? {
+        metadata: { email, level, native, target },
+        server: { url: FOLLOWUP_URL },
+        serverMessages: ["end-of-call-report"],
+        analysisPlan: {
+          summaryPlan: {
+            messages: [
+              {
+                role: "system",
+                content: `You summarize a spoken ${targetLang.englishName} practice session for the learner. In 2–3 encouraging, specific sentences written in ${nativeLang.englishName}, say what they practiced and how they did.`,
+              },
+              { role: "user", content: "Here is the transcript:\n\n{{transcript}}" },
+            ],
+          },
+          structuredDataPlan: {
+            enabled: true,
+            schema: {
+              type: "object",
+              properties: {
+                scenario: {
+                  type: "string",
+                  description: "The scenario or topic the learner practiced.",
+                },
+                tips: {
+                  type: "array",
+                  items: { type: "string" },
+                  description: `1 to 3 short, specific, actionable tips written in ${nativeLang.englishName}.`,
+                },
+              },
+            },
+            messages: [
+              {
+                role: "system",
+                content: `From this ${targetLang.englishName} practice session, identify the scenario and give 1–3 short, specific, actionable tips to help the learner improve, written in ${nativeLang.englishName}. Base them on the learner's actual mistakes and the vocabulary and register of the scenario.`,
+              },
+              { role: "user", content: "Transcript:\n\n{{transcript}}" },
+            ],
+          },
+        },
+      }
+    : {};
 
   return {
     name: `Wika ${native}-${target}`,
@@ -211,6 +267,6 @@ export function buildAssistant(
         },
       ],
     },
-    ...(email ? { metadata: { email, level, native, target } } : {}),
+    ...followUpConfig,
   };
 }

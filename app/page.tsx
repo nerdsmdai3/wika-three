@@ -148,7 +148,7 @@ export default function Home() {
           className="w-full rounded-full bg-slate-800 px-5 py-3 text-base text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-sky-500/50"
         />
         <span className="px-3 text-xs text-slate-500">
-          Optional — get a few practice tips by email after your session
+          Optional — we&apos;ll email you follow-up tips and a summary of your session
         </span>
       </div>
       <button

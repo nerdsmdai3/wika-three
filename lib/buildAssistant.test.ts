@@ -95,4 +95,27 @@ describe("buildAssistant", () => {
       "zrSW32jq7VkNEcoH7dG7"
     );
   });
+
+  it("omits follow-up config when no email is given", () => {
+    const a = buildAssistant("en", "es", "beginner");
+    expect(a.metadata).toBeUndefined();
+    expect(a.server).toBeUndefined();
+    expect(a.serverMessages).toBeUndefined();
+    expect(a.analysisPlan).toBeUndefined();
+  });
+
+  it("attaches follow-up config when an email is given", () => {
+    const a = buildAssistant("en", "es", "intermediate", "learner@example.com");
+    expect(a.metadata).toEqual({
+      email: "learner@example.com",
+      level: "intermediate",
+      native: "en",
+      target: "es",
+    });
+    expect(a.server?.url).toContain("/api/followup");
+    expect(a.serverMessages).toContain("end-of-call-report");
+    expect(a.analysisPlan?.structuredDataPlan.enabled).toBe(true);
+    // Tips are written in the learner's native language.
+    expect(a.analysisPlan?.structuredDataPlan.messages[0].content).toContain("English");
+  });
 });
