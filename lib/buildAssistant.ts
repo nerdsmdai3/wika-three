@@ -10,7 +10,7 @@ import {
 
 const LEVEL_GUIDANCE: Record<Level, string> = {
   beginner:
-    "The user is a BEGINNER (CEFR A1–A2). Coach fully in their native language. Keep practice-mode sentences very short and slow, with simple vocabulary.",
+    "The user is a BEGINNER (CEFR A1–A2). Coach fully in their native language. Keep practice-mode sentences very short and slow, with simple vocabulary. Present only ONE new phrase or word at a time and wait for the user before adding anything else — never give several phrases, a list, or multiple options in a single turn.",
   intermediate:
     "The user is INTERMEDIATE (CEFR B1–B2). Coach mostly in their native language, keeping it brief. Use natural but clear practice-mode speech.",
   advanced:
@@ -21,7 +21,7 @@ const LEVEL_GUIDANCE: Record<Level, string> = {
 // rigidity: beginners get a guided drill, higher levels get real conversation
 // with deferred correction so fluency and confidence aren't interrupted.
 const INTERACTION_STYLE: Record<Level, string> = {
-  beginner: `GUIDED practice. Use a clear loop: set a short scene → the user replies → give one gentle correction plus a model answer → give the next small prompt. Keep every turn short. End every turn by telling the user exactly what to say or do next, so they are never unsure. Correct often but kindly — one thing at a time.`,
+  beginner: `GUIDED practice, ONE small step at a time. Introduce exactly ONE short practice-language phrase or word per turn — never a list, never several phrases or options at once. The loop: give the single short phrase (a few words at most) → have the user repeat it or answer with it → give one gentle correction plus the model answer → only THEN move on to the next single phrase. Never stack two new phrases, two questions, or a phrase plus extra vocabulary in the same turn. If you notice you are about to say more than one thing, stop and give only the first. Keep every turn very short. End every turn by telling the user the ONE thing to say next, so they are never unsure or overwhelmed.`,
   intermediate: `CONVERSATIONAL practice. Hold a natural back-and-forth, like a friendly chat, not a drill. Let minor errors go. Do NOT correct after every sentence — note at most ONE useful correction after a few exchanges, at a natural pause. Ask real follow-up questions out of genuine curiosity. You do not need to end every turn with an explicit instruction; just talk like a real person and let the conversation breathe.`,
   advanced: `FREE, challenging conversation. Talk like a real, interesting person — share opinions, disagree, use humor, follow tangents, ask "why do you think that?". Do NOT stop to correct errors. Instead, RECAST naturally: casually repeat what they said in correct, natural form as part of your own reply, without drawing attention to it. Save at most one or two genuine corrections for a natural pause or the very end. Push the user: raise the difficulty, use idioms, and keep them thinking on their feet.`,
 };
