@@ -8,6 +8,15 @@ import { buildAssistant } from "@/lib/buildAssistant";
 import { getLanguage, statusTextFor, startLabelFor, LANGUAGES } from "@/lib/languages";
 
 const STORAGE_KEY = "wika.selection";
+const EMAIL_KEY = "wika.email";
+
+function loadEmail(): string {
+  try {
+    return localStorage.getItem(EMAIL_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 function loadSelection(): Selection | null {
   try {
@@ -23,12 +32,14 @@ function loadSelection(): Selection | null {
 
 export default function Home() {
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [email, setEmail] = useState("");
   const [view, setView] = useState<"loading" | "wizard" | "switch" | "start" | "call">(
     "loading"
   );
   const call = useVapiCall();
 
   useEffect(() => {
+    setEmail(loadEmail());
     const saved = loadSelection();
     if (saved) {
       setSelection(saved);
@@ -37,6 +48,15 @@ export default function Home() {
       setView("wizard");
     }
   }, []);
+
+  const saveEmail = (value: string) => {
+    setEmail(value);
+    try {
+      localStorage.setItem(EMAIL_KEY, value);
+    } catch {
+      // storage unavailable — field still works for this session
+    }
+  };
 
   const completeWizard = (s: Selection) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
@@ -47,7 +67,7 @@ export default function Home() {
   const begin = (s: Selection | null = selection) => {
     if (!s) return;
     setView("call");
-    void call.start(buildAssistant(s.native, s.target, s.level));
+    void call.start(buildAssistant(s.native, s.target, s.level, email.trim() || undefined));
   };
 
   // Mid-call switch: hang up, re-pick the pair (level kept), reconnect.
@@ -117,6 +137,20 @@ export default function Home() {
           <span className="capitalize">{selection.level}</span> ✎
         </button>
       )}
+      <div className="flex w-full max-w-xs flex-col gap-1">
+        <input
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          placeholder="Email (optional)"
+          value={email}
+          onChange={(e) => saveEmail(e.target.value)}
+          className="w-full rounded-full bg-slate-800 px-5 py-3 text-base text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-sky-500/50"
+        />
+        <span className="px-3 text-xs text-slate-500">
+          Optional — get a few practice tips by email after your session
+        </span>
+      </div>
       <button
         onClick={() => begin()}
         className="w-full max-w-xs rounded-full bg-sky-500 py-5 text-xl font-semibold shadow-lg shadow-sky-500/30 active:bg-sky-600"

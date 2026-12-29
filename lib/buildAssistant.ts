@@ -126,6 +126,15 @@ export type TransientAssistant = {
     model: string;
     messages: { role: "system"; content: string }[];
   };
+  // Present only when the learner gave an email. Carried through Vapi so the
+  // post-session tips email can be sent to them. Does nothing until the backend
+  // (analysis + server webhook) is wired.
+  metadata?: {
+    email: string;
+    level: Level;
+    native: LanguageCode;
+    target: LanguageCode;
+  };
 };
 
 // Deterministic speaking pace per level, tuned to the practice language the
@@ -145,7 +154,8 @@ const SPEED_BY_LEVEL: Record<Level, number> = {
 export function buildAssistant(
   native: LanguageCode,
   target: LanguageCode,
-  level: Level
+  level: Level,
+  email?: string
 ): TransientAssistant {
   if (native === target) {
     throw new Error("Native and practice language must differ");
@@ -201,5 +211,6 @@ export function buildAssistant(
         },
       ],
     },
+    ...(email ? { metadata: { email, level, native, target } } : {}),
   };
 }
