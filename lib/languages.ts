@@ -75,7 +75,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     nativeName: "Español",
     flag: "🇲🇽",
     startWord: "Empezar",
-    voiceId: "tTQzD8U9VSnJgfwC6HbY",
+    voiceId: "ZpEtuMdTIlJXYXAhevhG",
     transcriber: DEEPGRAM_MULTI,
     englishWord: "inglés",
     greeting:
