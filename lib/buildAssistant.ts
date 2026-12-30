@@ -158,7 +158,7 @@ const FOLLOWUP_URL = "https://wika-three-tau.vercel.app/api/followup";
 //   intermediate: natural, everyday pace
 //   advanced: a little quicker, like real-world conversation
 const SPEED_BY_LEVEL: Record<Level, number> = {
-  beginner: 0.85,
+  beginner: 0.9,
   intermediate: 1.0,
   advanced: 1.1,
 };
