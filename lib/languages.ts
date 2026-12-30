@@ -59,7 +59,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     transcriber: DEEPGRAM_MULTI,
     englishWord: "English",
     greeting:
-      "Hi! I'm Wika, your language practice partner. Today we'll practice {target} together. To begin, just say: I'm ready!",
+      "Hi! I'm Wika. Let's practice {target}. When you're ready, say: I'm ready!",
     status: {
       connecting: "Connecting… one moment.",
       listening: "Listening… speak in {target}!",
@@ -79,7 +79,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     transcriber: DEEPGRAM_MULTI,
     englishWord: "inglés",
     greeting:
-      "¡Hola! Soy Wika, tu compañera para practicar {target}. Para empezar, solo dime: ¡estoy listo! o ¡estoy lista!",
+      "¡Hola! Soy Wika. Vamos a practicar {target}. Cuando estés listo, di: ¡estoy listo!",
     status: {
       connecting: "Conectando… un momento.",
       listening: "Escuchando… ¡habla en {target}!",
@@ -100,7 +100,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     transcriber: DEEPGRAM_MULTI,
     englishWord: "Englisch",
     greeting:
-      "Hallo! Ich bin Wika, deine Partnerin zum Üben von {target}. Um zu beginnen, sag einfach: Ich bin bereit!",
+      "Hallo! Ich bin Wika. Lass uns {target} üben. Wenn du bereit bist, sag: Ich bin bereit!",
     status: {
       connecting: "Verbindung wird hergestellt… einen Moment.",
       listening: "Ich höre zu… sprich {target}!",
@@ -120,7 +120,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     transcriber: SCRIBE,
     englishWord: "Ingles",
     greeting:
-      "Kumusta! Ako si Wika, ang kasama mo sa pag-praktis ng {target}. Para magsimula, sabihin mo lang: handa na ako!",
+      "Kumusta! Ako si Wika. Mag-practice tayo ng {target}. Kapag handa ka na, sabihin mo: handa na ako!",
     status: {
       connecting: "Kumokonekta… sandali lang.",
       listening: "Nakikinig… magsalita sa {target}!",
@@ -139,7 +139,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     voiceId: "tOuLUAIdXShmWH7PEUrU",
     transcriber: SCRIBE,
     englishWord: "英语",
-    greeting: "你好！我是 Wika，你的{target}练习伙伴。想开始的话，请说：我准备好了！",
+    greeting: "你好！我是 Wika。我们来练习{target}吧。准备好了就说：我准备好了！",
     status: {
       connecting: "正在连接……请稍等。",
       listening: "正在听……请说{target}！",
@@ -159,7 +159,7 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     transcriber: SCRIBE,
     englishWord: "anglè",
     greeting:
-      "Bonjou! Mwen se Wika, patnè ou pou pratike {target}. Pou kòmanse, jis di: mwen pare!",
+      "Bonjou! Mwen se Wika. Ann pratike {target}. Lè ou pare, di: mwen pare!",
     status: {
       connecting: "N ap konekte… yon ti moman.",
       listening: "M ap koute… pale an {target}!",

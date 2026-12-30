@@ -56,13 +56,28 @@ export default function CallScreen({
       <h1 className="text-2xl font-semibold tracking-wide">Wika</h1>
 
       <div className="flex flex-col items-center gap-6">
-        <div
-          aria-hidden
-          className={`h-40 w-40 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 transition-transform duration-100 ${
-            status === "connecting" ? "animate-pulse" : ""
-          } ${status === "speaking" ? "orb-glow" : ""}`}
-          style={{ transform: `scale(${active ? orbScale : 1})` }}
-        />
+        <div className="relative flex h-40 w-40 items-center justify-center">
+          {status === "connecting" && (
+            <>
+              <span
+                aria-hidden
+                className="orb-ripple absolute inset-0 rounded-full bg-sky-400/30"
+              />
+              <span
+                aria-hidden
+                className="orb-ripple absolute inset-0 rounded-full bg-violet-500/30"
+                style={{ animationDelay: "0.9s" }}
+              />
+            </>
+          )}
+          <div
+            aria-hidden
+            className={`h-40 w-40 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 transition-transform duration-100 ${
+              status === "connecting" ? "orb-connecting" : ""
+            } ${status === "speaking" ? "orb-glow" : ""}`}
+            style={{ transform: active ? `scale(${orbScale})` : undefined }}
+          />
+        </div>
         <p role="status" className="min-h-6 text-center text-lg text-slate-300">
           {caption}
         </p>
