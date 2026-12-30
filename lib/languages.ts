@@ -95,9 +95,8 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     nativeName: "Deutsch",
     flag: "🇩🇪",
     startWord: "Starten",
-    // PLACEHOLDER: reuses the English multilingual voice (speaks German via
-    // eleven_multilingual_v2). Swap for a hand-picked German voice ID.
-    voiceId: "r1KmysJdVYZjJCm4mL3b",
+    // Hand-picked German ElevenLabs voice.
+    voiceId: "uvysWDLbKpA4XvpD3GI6",
     transcriber: DEEPGRAM_MULTI,
     englishWord: "Englisch",
     greeting:
