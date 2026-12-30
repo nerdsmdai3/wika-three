@@ -114,8 +114,9 @@ describe("buildAssistant", () => {
     });
     expect(a.server?.url).toContain("/api/followup");
     expect(a.serverMessages).toContain("end-of-call-report");
-    expect(a.analysisPlan?.structuredDataPlan.enabled).toBe(true);
-    // Tips are written in the learner's native language.
-    expect(a.analysisPlan?.structuredDataPlan.messages[0].content).toContain("English");
+    // Recap + tips are generated in the summary pass, in the learner's language.
+    const sys = a.analysisPlan?.summaryPlan.messages[0].content ?? "";
+    expect(sys).toContain("TIPS:");
+    expect(sys).toContain("English");
   });
 });

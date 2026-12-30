@@ -139,11 +139,6 @@ export type TransientAssistant = {
   serverMessages?: string[];
   analysisPlan?: {
     summaryPlan: { messages: { role: string; content: string }[] };
-    structuredDataPlan: {
-      enabled: boolean;
-      schema: Record<string, unknown>;
-      messages: { role: string; content: string }[];
-    };
   };
 };
 
@@ -188,38 +183,17 @@ export function buildAssistant(
         metadata: { email, level, native, target },
         server: { url: FOLLOWUP_URL },
         serverMessages: ["end-of-call-report"],
+        // Vapi's separate structured-data pass returned empty in testing, so we
+        // generate BOTH the recap and the tips here, in the summary pass (which
+        // works reliably). The webhook parses the "TIPS:" marker to split them.
         analysisPlan: {
           summaryPlan: {
             messages: [
               {
                 role: "system",
-                content: `You summarize a spoken ${targetLang.englishName} practice session for the learner. In 2–3 encouraging, specific sentences written in ${nativeLang.englishName}, say what they practiced and how they did.`,
+                content: `You write a short post-session recap for a learner practicing ${targetLang.englishName}, addressed to them in ${nativeLang.englishName}. Output ONLY this exact format and nothing else:\n<2–3 encouraging, specific sentences about what they practiced and how they did>\nTIPS:\n- <a short, specific, actionable tip>\n- <another tip if useful>\nGive 1 to 3 tips, each on its own line starting with "- ", based on the learner's actual mistakes and the vocabulary and register of what they practiced. Write everything in ${nativeLang.englishName}.`,
               },
               { role: "user", content: "Here is the transcript:\n\n{{transcript}}" },
-            ],
-          },
-          structuredDataPlan: {
-            enabled: true,
-            schema: {
-              type: "object",
-              properties: {
-                scenario: {
-                  type: "string",
-                  description: "The scenario or topic the learner practiced.",
-                },
-                tips: {
-                  type: "array",
-                  items: { type: "string" },
-                  description: `1 to 3 short, specific, actionable tips written in ${nativeLang.englishName}.`,
-                },
-              },
-            },
-            messages: [
-              {
-                role: "system",
-                content: `From this ${targetLang.englishName} practice session, identify the scenario and give 1–3 short, specific, actionable tips to help the learner improve, written in ${nativeLang.englishName}. Base them on the learner's actual mistakes and the vocabulary and register of the scenario.`,
-              },
-              { role: "user", content: "Transcript:\n\n{{transcript}}" },
             ],
           },
         },

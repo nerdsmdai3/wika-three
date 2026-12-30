@@ -13,64 +13,58 @@ export const runtime = "nodejs";
 const VAPI_BASE = "https://api.vapi.ai";
 const FROM = "Wika <notify@nerdsmdai.com>";
 
-type VapiAnalysis = {
-  summary?: string;
-  structuredData?: { scenario?: string; tips?: unknown };
-};
 type VapiCall = {
   name?: string;
-  assistant?: { name?: string };
-  metadata?: { email?: string; level?: string };
-  analysis?: VapiAnalysis;
+  // For a transient assistant, the snapshot (incl. our metadata) lives here.
+  assistant?: { name?: string; metadata?: { email?: string } };
+  metadata?: { email?: string };
+  analysis?: { summary?: string };
 };
 
 function isEmail(v: unknown): v is string {
   return typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
 
-function cleanTips(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
-    .map((t) => t.trim())
-    .slice(0, 3);
-}
-
 function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function buildEmail(summary: string, tips: string[], scenario?: string) {
-  const tipItems = tips.map((t) => `<li style="margin:0 0 8px">${escapeHtml(t)}</li>`).join("");
-  const scenarioLine = scenario
-    ? `<p style="color:#64748b;font-size:14px;margin:0 0 16px">Scenario practiced: ${escapeHtml(scenario)}</p>`
-    : "";
-  const summaryBlock = summary
-    ? `<p style="font-size:16px;line-height:1.5;margin:0 0 20px">${escapeHtml(summary)}</p>`
+// The analysis summary is formatted as: recap text, then "TIPS:", then one
+// "- tip" per line. Split it back into a recap paragraph and a tips list.
+function parseRecap(raw: string): { recap: string; tips: string[] } {
+  const parts = raw.split(/\n\s*tips:\s*/i);
+  const recap = (parts[0] ?? "").trim();
+  const tips = (parts[1] ? parts[1].split("\n") : [])
+    .map((l) => l.replace(/^\s*[-*•]\s*/, "").trim())
+    .filter((l) => l.length > 0)
+    .slice(0, 3);
+  return { recap, tips };
+}
+
+function buildEmail(recap: string, tips: string[]) {
+  const recapBlock = recap
+    ? `<p style="font-size:16px;line-height:1.5;margin:0 0 20px">${escapeHtml(recap)}</p>`
     : "";
   const tipsBlock = tips.length
-    ? `<h2 style="font-size:16px;margin:0 0 10px">A few tips</h2><ul style="padding-left:20px;font-size:16px;line-height:1.5;margin:0 0 20px">${tipItems}</ul>`
+    ? `<h2 style="font-size:16px;margin:0 0 10px">A few tips</h2><ul style="padding-left:20px;font-size:16px;line-height:1.5;margin:0 0 20px">${tips
+        .map((t) => `<li style="margin:0 0 8px">${escapeHtml(t)}</li>`)
+        .join("")}</ul>`
     : "";
   const html = `<!doctype html><html><body style="margin:0;background:#f8fafc;padding:24px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a">
 <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px">
 <h1 style="font-size:22px;margin:0 0 16px">Your Wika practice recap</h1>
-${scenarioLine}${summaryBlock}${tipsBlock}
+${recapBlock}${tipsBlock}
 <p style="color:#94a3b8;font-size:13px;margin:24px 0 0">Keep practicing anytime at wika-three-tau.vercel.app</p>
 </div></body></html>`;
 
-  const textTips = tips.map((t, i) => `${i + 1}. ${t}`).join("\n");
   const text = [
     "Your Wika practice recap",
-    scenario ? `Scenario practiced: ${scenario}` : "",
     "",
-    summary,
+    recap,
     tips.length ? "\nA few tips:" : "",
-    textTips,
+    ...tips.map((t, i) => `${i + 1}. ${t}`),
   ]
-    .filter(Boolean)
+    .filter((l) => l !== "")
     .join("\n");
 
   return { html, text };
@@ -80,7 +74,7 @@ export async function POST(req: Request) {
   const vapiKey = process.env.VAPI_API_KEY;
   const resendKey = process.env.RESEND_API_KEY;
   if (!vapiKey || !resendKey) {
-    console.error("followup: missing VAPI_API_KEY or RESEND_API_KEY");
+    console.error("[followup] missing VAPI_API_KEY or RESEND_API_KEY");
     return new Response("ok", { status: 200 });
   }
 
@@ -89,15 +83,19 @@ export async function POST(req: Request) {
     const body = await req.json();
     const message = body?.message ?? body;
     if (message?.type && message.type !== "end-of-call-report") {
+      console.log("[followup] ignored event:", message.type);
       return new Response("ignored", { status: 200 });
     }
     callId = message?.call?.id ?? message?.callId;
   } catch {
+    console.error("[followup] bad request body");
     return new Response("bad request", { status: 200 });
   }
   if (!callId || typeof callId !== "string") {
+    console.error("[followup] no call id in payload");
     return new Response("no call id", { status: 200 });
   }
+  console.log("[followup] handling call", callId);
 
   // Authoritative re-fetch — this is the verification step.
   let call: VapiCall;
@@ -106,35 +104,36 @@ export async function POST(req: Request) {
       headers: { Authorization: `Bearer ${vapiKey}` },
     });
     if (!res.ok) {
-      // Unknown/forged id, or not ready — nothing we can trust to send.
+      console.error("[followup] vapi refetch not ok:", res.status);
       return new Response("unverified", { status: 200 });
     }
     call = (await res.json()) as VapiCall;
-  } catch {
+  } catch (e) {
+    console.error("[followup] vapi fetch error", e);
     return new Response("vapi fetch failed", { status: 200 });
   }
 
   const name = call.assistant?.name ?? call.name ?? "";
   if (!name.startsWith("Wika")) {
+    console.log("[followup] not a wika call:", name);
     return new Response("not a wika call", { status: 200 });
   }
 
-  const email = call.metadata?.email;
+  // Metadata on a transient assistant lives under assistant.metadata.
+  const email = call.assistant?.metadata?.email ?? call.metadata?.email;
   if (!isEmail(email)) {
+    console.log("[followup] no valid email on call");
     return new Response("no email", { status: 200 });
   }
 
-  const summary = (call.analysis?.summary ?? "").trim();
-  const tips = cleanTips(call.analysis?.structuredData?.tips);
-  const scenario =
-    typeof call.analysis?.structuredData?.scenario === "string"
-      ? call.analysis.structuredData.scenario
-      : undefined;
-  if (!summary && tips.length === 0) {
+  const raw = (call.analysis?.summary ?? "").trim();
+  const { recap, tips } = parseRecap(raw);
+  if (!recap && tips.length === 0) {
+    console.log("[followup] no analysis content to send");
     return new Response("nothing to send", { status: 200 });
   }
 
-  const { html, text } = buildEmail(summary, tips, scenario);
+  const { html, text } = buildEmail(recap, tips);
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -151,11 +150,12 @@ export async function POST(req: Request) {
       }),
     });
     if (!res.ok) {
-      console.error("followup: resend failed", res.status, await res.text());
+      console.error("[followup] resend failed", res.status, await res.text());
       return new Response("send failed", { status: 200 });
     }
+    console.log("[followup] sent to", email, "tips:", tips.length);
   } catch (e) {
-    console.error("followup: resend error", e);
+    console.error("[followup] resend error", e);
     return new Response("send error", { status: 200 });
   }
 
