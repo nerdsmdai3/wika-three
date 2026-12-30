@@ -142,13 +142,13 @@ export default function Home() {
           type="email"
           inputMode="email"
           autoComplete="email"
-          placeholder="Email (optional)"
+          placeholder="Email"
           value={email}
           onChange={(e) => saveEmail(e.target.value)}
           className="w-full rounded-full bg-slate-800 px-5 py-3 text-base text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-sky-500/50"
         />
         <span className="px-3 text-xs text-slate-500">
-          Optional — we&apos;ll email you follow-up tips and a summary of your session
+          We&apos;ll email you follow-up tips and a summary of your session
         </span>
       </div>
       <button
