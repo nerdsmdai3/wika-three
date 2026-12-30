@@ -110,6 +110,10 @@ export type TransientAssistant = {
   name: string;
   firstMessage: string;
   backgroundDenoisingEnabled: boolean;
+  backgroundSpeechDenoisingPlan: {
+    smartDenoisingPlan: { enabled: boolean };
+  };
+  silenceTimeoutSeconds: number;
   transcriber: TranscriberConfig;
   voice: { provider: "11labs"; voiceId: string; model: string; speed: number };
   startSpeakingPlan: {
@@ -205,6 +209,12 @@ export function buildAssistant(
     firstMessage,
     // Filter wind/background noise so it doesn't cut Wika off mid-sentence.
     backgroundDenoisingEnabled: true,
+    // Krisp real-time noise suppression on the learner's mic (phone-grade), so
+    // moderate room noise doesn't swallow their speech before transcription.
+    backgroundSpeechDenoisingPlan: { smartDenoisingPlan: { enabled: true } },
+    // Don't end the call on a short pause or a rough patch — practice needs room
+    // to think. (Default is ~30s, which was auto-ending sessions as "complete".)
+    silenceTimeoutSeconds: 90,
     // Per-language: Deepgram nova-3 "multi" for the pairs it covers accurately
     // (English↔Spanish/German); ElevenLabs Scribe for Chinese/Tagalog/Creole.
     transcriber: transcriberForPair(native, target),
