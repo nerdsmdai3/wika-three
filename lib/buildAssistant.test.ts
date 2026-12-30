@@ -86,7 +86,7 @@ describe("buildAssistant", () => {
     );
     // English natives hear the voice of the language they practice
     expect(buildAssistant("en", "es", "beginner").voice.voiceId).toBe(
-      "ZpEtuMdTIlJXYXAhevhG"
+      "tTQzD8U9VSnJgfwC6HbY"
     );
     expect(buildAssistant("en", "zh", "beginner").voice.voiceId).toBe(
       "tOuLUAIdXShmWH7PEUrU"
