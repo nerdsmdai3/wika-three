@@ -214,8 +214,9 @@ export function buildAssistant(
     voice: {
       provider: "11labs",
       voiceId: targetLang.voiceId,
-      model: "eleven_multilingual_v2",
-      // Slower for beginners, natural for advanced (see SPEED_BY_LEVEL).
+      model: "eleven_v4_turbo",
+      // NOTE: eleven_v4_turbo IGNORES speed, so per-level pacing is inactive
+      // while on v4. Kept here so reverting to eleven_multilingual_v2 restores it.
       speed: SPEED_BY_LEVEL[level],
     },
     // Turn-taking: use Vapi's ML end-of-turn detector instead of waiting on
