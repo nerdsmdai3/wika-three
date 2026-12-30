@@ -61,22 +61,38 @@ export default function CallScreen({
             <>
               <span
                 aria-hidden
-                className="orb-ripple absolute inset-0 rounded-full bg-sky-400/30"
+                className="orb-ripple absolute inset-0 rounded-full border-2 border-sky-300/70"
               />
               <span
                 aria-hidden
-                className="orb-ripple absolute inset-0 rounded-full bg-violet-500/30"
-                style={{ animationDelay: "0.9s" }}
+                className="orb-ripple absolute inset-0 rounded-full border-2 border-violet-300/70"
+                style={{ animationDelay: "0.6s" }}
+              />
+              <span
+                aria-hidden
+                className="orb-ripple absolute inset-0 rounded-full border-2 border-sky-300/70"
+                style={{ animationDelay: "1.2s" }}
               />
             </>
           )}
           <div
             aria-hidden
-            className={`h-40 w-40 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 transition-transform duration-100 ${
+            className={`relative h-40 w-40 overflow-hidden rounded-full bg-gradient-to-br from-sky-400 to-violet-500 transition-transform duration-100 ${
               status === "connecting" ? "orb-connecting" : ""
             } ${status === "speaking" ? "orb-glow" : ""}`}
             style={{ transform: active ? `scale(${orbScale})` : undefined }}
-          />
+          >
+            {status === "connecting" && (
+              <span
+                aria-hidden
+                className="orb-spin absolute inset-0"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.4) 60deg, transparent 130deg)",
+                }}
+              />
+            )}
+          </div>
         </div>
         <p role="status" className="min-h-6 text-center text-lg text-slate-300">
           {caption}

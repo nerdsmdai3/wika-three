@@ -45,14 +45,23 @@ body {
 }
 @keyframes orb-ripple {
   0% {
-    transform: scale(1);
-    opacity: 0.45;
+    transform: scale(0.75);
+    opacity: 0.8;
   }
   100% {
-    transform: scale(1.9);
+    transform: scale(2.1);
     opacity: 0;
   }
 }
 .orb-ripple {
   animation: orb-ripple 1.8s ease-out infinite;
+}
+/* A slow sheen that rotates over the orb while connecting. */
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orb-spin {
+  animation: orb-spin 3s linear infinite;
 }
