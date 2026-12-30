@@ -10,7 +10,15 @@ import {
 
 describe("languages map", () => {
   it("has exactly the launch languages", () => {
-    expect(Object.keys(LANGUAGES).sort()).toEqual(["de", "en", "es", "ht", "tl", "zh"]);
+    expect(Object.keys(LANGUAGES).sort()).toEqual([
+      "de",
+      "en",
+      "es",
+      "ht",
+      "ja",
+      "tl",
+      "zh",
+    ]);
   });
 
   it("every language has the required display fields", () => {
@@ -30,13 +38,14 @@ describe("practiceOptionsFor", () => {
       "de",
       "es",
       "ht",
+      "ja",
       "tl",
       "zh",
     ]);
   });
 
   it("non-English natives practice English only", () => {
-    for (const code of ["es", "tl", "zh", "ht", "de"] as const) {
+    for (const code of ["es", "tl", "zh", "ht", "de", "ja"] as const) {
       expect(practiceOptionsFor(code).map((l) => l.code)).toEqual(["en"]);
     }
   });
