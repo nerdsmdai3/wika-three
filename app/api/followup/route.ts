@@ -41,20 +41,30 @@ function parseRecap(raw: string): { recap: string; tips: string[] } {
   return { recap, tips };
 }
 
+const APP_URL = "https://wika-three-tau.vercel.app";
+const LOGO_URL = `${APP_URL}/icon-192.png`;
+
 function buildEmail(recap: string, tips: string[]) {
   const recapBlock = recap
-    ? `<p style="font-size:16px;line-height:1.5;margin:0 0 20px">${escapeHtml(recap)}</p>`
+    ? `<p style="font-size:16px;line-height:1.6;margin:0 0 22px;color:#1e293b">${escapeHtml(recap)}</p>`
     : "";
   const tipsBlock = tips.length
-    ? `<h2 style="font-size:16px;margin:0 0 10px">A few tips</h2><ul style="padding-left:20px;font-size:16px;line-height:1.5;margin:0 0 20px">${tips
-        .map((t) => `<li style="margin:0 0 8px">${escapeHtml(t)}</li>`)
+    ? `<h2 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7c3aed;margin:0 0 12px">A few tips</h2><ul style="padding-left:20px;font-size:16px;line-height:1.6;margin:0 0 24px;color:#1e293b">${tips
+        .map((t) => `<li style="margin:0 0 10px">${escapeHtml(t)}</li>`)
         .join("")}</ul>`
     : "";
-  const html = `<!doctype html><html><body style="margin:0;background:#f8fafc;padding:24px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a">
-<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px">
-<h1 style="font-size:22px;margin:0 0 16px">Your Wika practice recap</h1>
+  const html = `<!doctype html><html><body style="margin:0;background:#eef2f7;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a">
+<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.08)">
+<div style="background-color:#8b7cf0;background-image:linear-gradient(135deg,#38bdf8 0%,#818cf8 50%,#a78bfa 100%);padding:30px 28px;text-align:center">
+<img src="${LOGO_URL}" width="56" height="56" alt="Wika" style="display:inline-block;border-radius:16px" />
+<div style="color:#ffffff;font-size:22px;font-weight:700;margin-top:12px;letter-spacing:.5px">Wika</div>
+<div style="color:rgba(255,255,255,.92);font-size:13px;margin-top:3px">Your practice recap</div>
+</div>
+<div style="padding:30px 28px">
 ${recapBlock}${tipsBlock}
-<p style="color:#94a3b8;font-size:13px;margin:24px 0 0">Keep practicing anytime at wika-three-tau.vercel.app</p>
+<a href="${APP_URL}" style="display:inline-block;background-color:#0ea5e9;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:600">Practice again</a>
+<p style="color:#94a3b8;font-size:12px;margin:24px 0 0">Wika · AI language practice · ${APP_URL.replace("https://", "")}</p>
+</div>
 </div></body></html>`;
 
   const text = [
