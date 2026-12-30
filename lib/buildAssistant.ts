@@ -115,7 +115,7 @@ export type TransientAssistant = {
   };
   silenceTimeoutSeconds: number;
   transcriber: TranscriberConfig;
-  voice: { provider: "11labs"; voiceId: string; model: string; speed: number };
+  voice: { provider: "11labs"; voiceId: string; model: string };
   startSpeakingPlan: {
     waitSeconds: number;
     smartEndpointingPlan: { provider: "livekit" };
@@ -148,20 +148,6 @@ export type TransientAssistant = {
 
 // Where Vapi posts the end-of-call report for opted-in sessions (production).
 const FOLLOWUP_URL = "https://wika-three-tau.vercel.app/api/followup";
-
-// Deterministic speaking pace per level, tuned to the practice language the
-// learner is working on. The system prompt alone can't control the TTS rate, so
-// set the ElevenLabs speed explicitly (range 0.7–1.2, 1.0 = natural). NOTE: Vapi
-// applies ONE speed to the whole call, so this also affects the short native-
-// language coaching — a minor effect, since that's a language the learner knows.
-//   beginner: slower, easy to follow
-//   intermediate: natural, everyday pace
-//   advanced: a little quicker, like real-world conversation
-const SPEED_BY_LEVEL: Record<Level, number> = {
-  beginner: 0.9,
-  intermediate: 1.0,
-  advanced: 1.1,
-};
 
 export function buildAssistant(
   native: LanguageCode,
@@ -225,12 +211,11 @@ export function buildAssistant(
       provider: "11labs",
       voiceId: targetLang.voiceId,
       // multilingual_v2 preserves the speaker's accent across languages (a
-      // Spanish voice speaks English with a Spanish accent) and respects speed.
-      // eleven_v4_turbo normalized English to a wrong (British/Indian) accent and
-      // ignored speed, so we use multilingual_v2 for this bilingual coaching.
+      // Spanish voice speaks English with a Spanish accent). We send no speed/
+      // stability overrides: a non-default speed on this model distorts
+      // pronunciation, so beginner pacing comes from the prompt (shorter,
+      // simpler sentences), not the TTS rate.
       model: "eleven_multilingual_v2",
-      // Slower for beginners, natural for advanced (see SPEED_BY_LEVEL).
-      speed: SPEED_BY_LEVEL[level],
     },
     // Turn-taking: use Vapi's ML end-of-turn detector instead of waiting on
     // the transcriber to finalize (that lag made Wika feel deaf and slow).
