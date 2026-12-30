@@ -130,6 +130,27 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
       error: "May problema.",
     },
   },
+  ja: {
+    code: "ja",
+    englishName: "Japanese",
+    nativeName: "日本語",
+    flag: "🇯🇵",
+    startWord: "スタート",
+    // Hand-picked Japanese ElevenLabs voice.
+    voiceId: "8PfKHL4nZToWC3pbz9U9",
+    transcriber: SCRIBE,
+    englishWord: "英語",
+    greeting:
+      "こんにちは！私はWikaです。{target}を練習しましょう。準備ができたら、「始めます」と言ってください！",
+    status: {
+      connecting: "接続中…少々お待ちください。",
+      listening: "聞いています…{target}で話してください！",
+      listeningIntro: "聞いています…",
+      speaking: "Wikaが話しています…",
+      ended: "練習終了。今日もよく頑張りました！",
+      error: "問題が発生しました。",
+    },
+  },
   zh: {
     code: "zh",
     englishName: "Chinese",
@@ -167,27 +188,6 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
       speaking: "Wika ap pale…",
       ended: "Pratik la fini. Bon travay jodi a!",
       error: "Gen yon pwoblèm.",
-    },
-  },
-  ja: {
-    code: "ja",
-    englishName: "Japanese",
-    nativeName: "日本語",
-    flag: "🇯🇵",
-    startWord: "スタート",
-    // Hand-picked Japanese ElevenLabs voice.
-    voiceId: "8PfKHL4nZToWC3pbz9U9",
-    transcriber: SCRIBE,
-    englishWord: "英語",
-    greeting:
-      "こんにちは！私はWikaです。{target}を練習しましょう。準備ができたら、「始めます」と言ってください！",
-    status: {
-      connecting: "接続中…少々お待ちください。",
-      listening: "聞いています…{target}で話してください！",
-      listeningIntro: "聞いています…",
-      speaking: "Wikaが話しています…",
-      ended: "練習終了。今日もよく頑張りました！",
-      error: "問題が発生しました。",
     },
   },
 };
