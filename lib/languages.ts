@@ -175,9 +175,8 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     nativeName: "日本語",
     flag: "🇯🇵",
     startWord: "スタート",
-    // PLACEHOLDER: reuses the English multilingual voice (speaks Japanese via
-    // eleven_multilingual_v2) until a hand-picked Japanese voice ID is provided.
-    voiceId: "r1KmysJdVYZjJCm4mL3b",
+    // Hand-picked Japanese ElevenLabs voice.
+    voiceId: "8PfKHL4nZToWC3pbz9U9",
     transcriber: SCRIBE,
     englishWord: "英語",
     greeting:
