@@ -79,6 +79,11 @@ export function useVapiCall() {
   const vapiRef = useRef<Vapi | null>(null);
   // Web Audio context for the turn-cue beep, created within the user's tap.
   const audioCtxRef = useRef<AudioContext | null>(null);
+  // Pending turn-cue beep. speech-end fires after any ~1s dip in Wika's audio —
+  // including pauses BETWEEN her sentences — so we don't beep immediately. We
+  // arm a short timer and cancel it if she resumes (speech-start), so the beep
+  // only lands when the turn is really over, never mid-sentence or repeatedly.
+  const beepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The mic stream acquired during preflight. On iOS Safari, acquiring the mic
   // and immediately stopping it before Vapi re-acquires leaves Vapi with a
   // silent track ("Assistant Did Not Receive Customer Audio"). So we keep this
@@ -104,6 +109,13 @@ export function useVapiCall() {
       stream.getTracks().forEach((t) => t.stop());
     } catch {
       // already stopped — fine
+    }
+  }, []);
+
+  const clearBeep = useCallback(() => {
+    if (beepTimerRef.current) {
+      clearTimeout(beepTimerRef.current);
+      beepTimerRef.current = null;
     }
   }, []);
 
@@ -183,17 +195,27 @@ export function useVapiCall() {
         if (!cancelledRef.current) setStatus("listening");
       });
       vapi.on("speech-start", () => {
+        // Wika (re)started talking — this may be her resuming after a between-
+        // sentence pause, so cancel any beep we armed at the last speech-end.
+        clearBeep();
         if (!cancelledRef.current) setStatus("speaking");
       });
       vapi.on("speech-end", () => {
         if (cancelledRef.current) return;
         setStatus("listening");
-        // Wika just finished — cue the learner that it's their turn.
-        const ctx = audioCtxRef.current;
-        if (ctx) void playTurnBeep(ctx);
+        // Arm the turn-cue beep, but only let it fire if Wika stays quiet — a
+        // speech-start within this window cancels it (it was just a pause).
+        clearBeep();
+        beepTimerRef.current = setTimeout(() => {
+          beepTimerRef.current = null;
+          if (cancelledRef.current) return;
+          const ctx = audioCtxRef.current;
+          if (ctx) void playTurnBeep(ctx);
+        }, 800);
       });
       vapi.on("call-end", () => {
         releaseMic();
+        clearBeep();
         if (cancelledRef.current) return;
         setStatus("ended");
         setVolume(0);
@@ -203,6 +225,7 @@ export function useVapiCall() {
       });
       vapi.on("error", (e: unknown) => {
         releaseMic();
+        clearBeep();
         if (cancelledRef.current) return;
         errorShownRef.current = true;
         setErrorMessage(
@@ -232,7 +255,7 @@ export function useVapiCall() {
         setStatus("error");
       }
     },
-    [disposeClient, releaseMic]
+    [disposeClient, releaseMic, clearBeep]
   );
 
   const stop = useCallback(() => {
@@ -247,7 +270,8 @@ export function useVapiCall() {
       // already dead — fine
     }
     releaseMic();
-  }, [releaseMic]);
+    clearBeep();
+  }, [releaseMic, clearBeep]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -266,6 +290,7 @@ export function useVapiCall() {
       cancelledRef.current = true;
       disposeClient();
       releaseMic();
+      clearBeep();
       const ctx = audioCtxRef.current;
       audioCtxRef.current = null;
       if (ctx) {
@@ -276,7 +301,7 @@ export function useVapiCall() {
         }
       }
     };
-  }, [disposeClient, releaseMic]);
+  }, [disposeClient, releaseMic, clearBeep]);
 
   return { status, practicing, muted, volume, errorMessage, start, stop, toggleMute };
 }

@@ -115,7 +115,16 @@ export type TransientAssistant = {
   };
   silenceTimeoutSeconds: number;
   transcriber: TranscriberConfig;
-  voice: { provider: "11labs"; voiceId: string; model: string; speed: number };
+  voice: {
+    provider: "11labs";
+    voiceId: string;
+    model: string;
+    speed: number;
+    stability: number;
+    similarityBoost: number;
+    style: number;
+    useSpeakerBoost: boolean;
+  };
   startSpeakingPlan: {
     waitSeconds: number;
     smartEndpointingPlan: { provider: "livekit" };
@@ -231,6 +240,12 @@ export function buildAssistant(
       model: "eleven_multilingual_v2",
       // Slower for beginners, natural for advanced (see SPEED_BY_LEVEL).
       speed: SPEED_BY_LEVEL[level],
+      // Pin the voice so its accent/tone stays consistent over long outputs and
+      // across the English↔target code-switching (unset = it drifts).
+      stability: 0.7,
+      similarityBoost: 0.85,
+      style: 0,
+      useSpeakerBoost: true,
     },
     // Turn-taking: use Vapi's ML end-of-turn detector instead of waiting on
     // the transcriber to finalize (that lag made Wika feel deaf and slow).
